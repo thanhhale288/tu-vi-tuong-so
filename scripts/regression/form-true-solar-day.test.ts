@@ -50,7 +50,7 @@ for (const longitude of [0, -180, 180, 120, 116.4]) {
 
 for (const invalid of ['', ' ', 'Infinity', 'NaN', '116.4abc', '-181', '181']) {
   const params = new URLSearchParams({ y: '2000', m: '1', d: '31', lo: invalid });
-  assert.equal(searchParamsToForm(params)?.longitude, 120, '无效经度使用分享链接的默认值');
+  assert.equal(searchParamsToForm(params)?.longitude, 105, '无效经度使用分享链接的默认值');
 }
 
 assert.equal(formToSearchParams(formAt('8', '0', Number.NaN)).has('lo'), false);

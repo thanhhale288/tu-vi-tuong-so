@@ -13,9 +13,11 @@
  *  - 《紫微斗数全书》（罗洪先编，明代刊本）
  *  - 《骨髓赋》《女命骨髓赋》《十二宫诸星得地合格诀》
  *  - 倪师《天纪》紫微斗数讲义
+ *
+ * Note: không dùng `server-only` — ChartSummary / PatternsCard chạy trên Client
+ * Component và cần gọi detectPatterns() trên browser.
  */
 
-import 'server-only';
 import type { ZiweiChart, Palace, Star, SiHua } from './types';
 import { detectDingGui } from './patterns-dinggui';
 import { detectDingFu } from './patterns-dingfu';

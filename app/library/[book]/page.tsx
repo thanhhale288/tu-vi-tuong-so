@@ -88,7 +88,7 @@ export default async function BookPage({ params }: { params: Promise<{ book: str
                   </div>
                 )}
               </div>
-              <div style={{ fontSize: '10px', color: 'var(--tx-3)', letterSpacing: '0.1em' }}>
+              <div style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.1em' }}>
                 {chapter.paragraphs.length} 段
               </div>
               <div style={{ fontSize: '12px', color: 'var(--ac)' }}>→</div>

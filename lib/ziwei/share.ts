@@ -1,13 +1,14 @@
 import type { BirthFormState } from '@/components/BirthForm';
 import type { BirthInfo } from './types';
 import { calculateTrueSolarTime, resolveZiweiDayOffset, shiftGregorianDate } from './true-solar-time';
+import { VN_STANDARD_MERIDIAN, VN_UTC_OFFSET_MINUTES } from './vn-cities';
 
 function isValidLongitude(longitude: number): boolean {
   return longitude >= -180 && longitude <= 180;
 }
 
 /** 表单预览和提交共用：北京时间 + 经度修正 + 出生日期对应的均时差。 */
-export function formToTrueSolarTime(form: Pick<BirthFormState, 'year' | 'month' | 'day' | 'clockHour' | 'clockMinute' | 'province' | 'longitude'>) {
+export function formToTrueSolarTime(form: Pick<BirthFormState, 'year' | 'month' | 'day' | 'clockHour' | 'clockMinute' | 'province' | 'longitude' | 'utcOffsetMinutes'>) {
   return calculateTrueSolarTime({
     year: parseInt(form.year) || 0,
     month: parseInt(form.month) || 0,
@@ -15,15 +16,15 @@ export function formToTrueSolarTime(form: Pick<BirthFormState, 'year' | 'month' 
     clockHour: parseInt(form.clockHour) || 0,
     clockMinute: parseInt(form.clockMinute) || 0,
     longitude: form.province ? form.longitude : undefined,
+    utcOffsetMinutes: form.utcOffsetMinutes,
   });
 }
 
 /** BirthFormState → BirthInfo
  *
- * 子时规则（倪海厦体系/三合派标准，以下均按真太阳时）：
- * · 23:00-23:59 = 晚子时，**按次日**排盘（日期 +1）
- * · 00:00-00:59 = 早子时，按本日排盘
- * 这与「时辰支同为子(0)」并不冲突——子时分早晚两段，需要在日期上区分。
+ * Quy tắc Tý giờ:
+ * · 23:00-23:59 = muộn Tý → xếp theo ngày hôm sau
+ * · 00:00-00:59 = sớm Tý → xếp theo ngày hôm đó
  */
 export function formToBirthInfo(form: BirthFormState): BirthInfo {
   let y = parseInt(form.year) || 0;
@@ -42,7 +43,9 @@ export function formToBirthInfo(form: BirthFormState): BirthInfo {
   }
 
   return {
-    year: y, month: m, day: d,
+    year: y,
+    month: m,
+    day: d,
     hour,
     gender: form.gender,
     name: form.name || undefined,
@@ -52,7 +55,7 @@ export function formToBirthInfo(form: BirthFormState): BirthInfo {
   };
 }
 
-/** BirthFormState → URLSearchParams（用于分享链接） */
+/** BirthFormState → URLSearchParams */
 export function formToSearchParams(form: BirthFormState): URLSearchParams {
   const p = new URLSearchParams();
   if (form.name) p.set('n', form.name);
@@ -67,19 +70,19 @@ export function formToSearchParams(form: BirthFormState): URLSearchParams {
   }
   if (form.province) p.set('p', form.province);
   if (form.city) p.set('c', form.city);
-  if (form.longitude !== 120 && isValidLongitude(form.longitude)) p.set('lo', String(form.longitude));
+  if (form.longitude !== VN_STANDARD_MERIDIAN && isValidLongitude(form.longitude)) p.set('lo', String(form.longitude));
   p.set('g', form.gender === 'male' ? 'm' : 'f');
   return p;
 }
 
-/** URLSearchParams → Partial<BirthFormState>，不完整时返回 null */
+/** URLSearchParams → Partial<BirthFormState> */
 export function searchParamsToForm(params: URLSearchParams): Partial<BirthFormState> | null {
   const year = params.get('y');
   const month = params.get('m');
   const day = params.get('d');
   if (!year || !month || !day) return null;
   const rawLongitude = params.get('lo')?.trim();
-  const longitude = rawLongitude ? Number(rawLongitude) : 120;
+  const longitude = rawLongitude ? Number(rawLongitude) : VN_STANDARD_MERIDIAN;
   return {
     name: params.get('n') || '',
     year,
@@ -90,7 +93,8 @@ export function searchParamsToForm(params: URLSearchParams): Partial<BirthFormSt
     clockMinute: params.get('mi') || '0',
     province: params.get('p') || '',
     city: params.get('c') || '',
-    longitude: isValidLongitude(longitude) ? longitude : 120,
+    longitude: isValidLongitude(longitude) ? longitude : VN_STANDARD_MERIDIAN,
     gender: params.get('g') === 'f' ? 'female' : 'male',
+    utcOffsetMinutes: VN_UTC_OFFSET_MINUTES,
   };
 }
