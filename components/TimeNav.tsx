@@ -7,6 +7,20 @@ import { VI, starShort, stemLabel, siHuaLabel } from '@/lib/i18n/vi';
 
 export type TimeView = 'mingpan' | 'daxian' | 'liunian';
 
+/** Vận hạn người dùng đang xem trên lá số; gửi kèm mọi yêu cầu AI (trường `focus` của /api/interpret). */
+export interface TimeFocus {
+  view: TimeView;
+  year?: number;
+}
+
+/** Chuẩn hóa focus trước khi gửi: năm ngoài 1900–2100 hoặc không nguyên thì bỏ. */
+export function toFocusPayload(focus: TimeFocus): TimeFocus {
+  const { view, year } = focus;
+  return typeof year === 'number' && Number.isInteger(year) && year >= 1900 && year <= 2100
+    ? { view, year }
+    : { view };
+}
+
 interface TimeNavProps {
   chart: ZiweiChart;
   view: TimeView;

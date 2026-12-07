@@ -81,7 +81,7 @@ check('có Ngũ hành cục tiếng Việt', /Ngũ hành cục: \S+ \S+ cục/.t
 check('có cung Mệnh', out.includes('cung Mệnh'));
 check('liệt kê đại hạn', out.split('\n').filter(l => /^- \d+-\d+ tuổi: /.test(l)).length >= 10);
 
-const sys = buildInterpretSystem(sample);
+const sys = buildInterpretSystem(sample, new Date('2026-12-08T03:00:00Z'));
 check('system prompt chứa tiêu đề Lá số', sys.includes('### Lá số'));
 check('system prompt dùng Nghê Hải Hạ', INTERPRET_SYSTEM_PROMPT.includes('Nghê Hải Hạ'));
 check('system prompt không còn chữ Hán và dấu câu CJK (trừ 【】 của ví dụ đề mục)', !HAN_ONCE.test(withoutHeadingBrackets(sys)));

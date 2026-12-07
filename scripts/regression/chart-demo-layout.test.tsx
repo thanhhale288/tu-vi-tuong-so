@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import ChartBoard from '../../components/ChartBoard';
 import InsightPanel from '../../components/InsightPanel';
-import TimeNav from '../../components/TimeNav';
+import TimeNav, { toFocusPayload } from '../../components/TimeNav';
 import { generateChart } from '../../lib/ziwei/algorithm';
 
 Object.assign(globalThis, { React });
@@ -46,6 +46,21 @@ assert.ok(panelClass.includes('h-[min(52rem,calc(100dvh-6rem))]'), 'panel must h
 assert.ok(panelClass.includes('min-h-0') && panelClass.includes('min-w-0'));
 assert.match(html, /class="[^"]*overflow-y-auto[^"]*overscroll-contain[^"]*min-h-0/,
   'history must remain the scrollable flex child');
-assert.equal((html.match(/class="flex-shrink-0 /g) ?? []).length, 2,
-  'topic and input bars must not shrink with the message history');
+assert.equal((html.match(/class="flex-shrink-0 /g) ?? []).length, 1,
+  'topic bar must not shrink with the message history');
+assert.match(html, /<form class="ai-chat-form[^"]*flex-shrink-0/,
+  'input bar must not shrink with the message history');
+assert.match(html, /<textarea[^>]*rows="2"[^>]*maxLength="6000"|<textarea[^>]*maxLength="6000"[^>]*rows="2"/,
+  'insight input must be a multi-line textarea capped at the server limit');
+// Nút vận hạn: nằm trong nhóm chủ đề, cả hàng, vùng chạm >= 40px; gửi focus (view + năm) đã chuẩn hóa.
+assert.match(html, /col-span-full min-h-\[40px\][^>]*>(?:<span[^>]*>[^<]*<\/span>)?Lưu niên \d{4}<\/button>/,
+  'topic group must expose a "Lưu niên {năm}" button');
+const daxianHtml = renderToStaticMarkup(React.createElement(InsightPanel, { chart, focus: { view: 'daxian', year: 2030 } }));
+assert.match(daxianHtml, /Đại hạn hiện tại<\/button>/, 'daxian view must label the time button "Đại hạn hiện tại"');
+const liunianHtml = renderToStaticMarkup(React.createElement(InsightPanel, { chart, focus: { view: 'liunian', year: 2031 } }));
+assert.match(liunianHtml, /Lưu niên 2031<\/button>/, 'time button must follow the selected year');
+assert.deepEqual(toFocusPayload({ view: 'liunian', year: 2031 }), { view: 'liunian', year: 2031 });
+assert.deepEqual(toFocusPayload({ view: 'mingpan', year: 1899 }), { view: 'mingpan' });
+assert.deepEqual(toFocusPayload({ view: 'daxian', year: 2101 }), { view: 'daxian' });
+assert.deepEqual(toFocusPayload({ view: 'daxian', year: 2030.5 }), { view: 'daxian' });
 console.log('Chart demo has one real time navigation and bounded-panel/scroll-child styles');

@@ -185,7 +185,7 @@ async function main() {
     check(`${name}: không còn U+2028/U+2029/U+0085/CR trong prompt`, !/[\u{2028}\u{2029}\u{85}\r]/u.test(sys));
     const body = sys.slice(sys.indexOf('<la_so'));
     const closers = name === 'interpret' ? [/<\/la_so>/g] : [/<\/la_so_A>/g, /<\/la_so_B>/g];
-    check(`${name}: không thể đóng thẻ sớm hay mở thẻ lạ`, closers.every(re => (sys.match(re) ?? []).length === 1) && !/<(?!\/?la_so(_A|_B)?>)/.test(body));
+    check(`${name}: không thể đóng thẻ sớm hay mở thẻ lạ`, closers.every(re => (sys.match(re) ?? []).length === 1) && !/<(?!\/?(la_so|van_han|thoi_diem)(_A|_B)?>)/.test(body));
     check(`${name}: brightnessRaw lạ bị bỏ`, !sys.includes('奇') && !sys.includes('庙'));
   }
 

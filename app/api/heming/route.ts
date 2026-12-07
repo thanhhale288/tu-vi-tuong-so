@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   const question = typeof body.question === 'string' ? body.question.trim().slice(0, MAX_QUESTION_CHARS) : '';
 
   const { chartA, chartB } = body;
-  const system = buildSystemSafely(() => buildHemingSystem(chartA, chartB));
+  const system = buildSystemSafely(() => buildHemingSystem(chartA, chartB, new Date()));
   if (system instanceof Response) return system;
 
   // streamChatCompletion tự trả 503 (ai-not-configured) hoặc 502 (upstream-failed) khi cần.

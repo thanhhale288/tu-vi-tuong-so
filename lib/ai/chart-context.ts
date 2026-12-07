@@ -57,15 +57,15 @@ const num = (v: unknown): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
-function starName(name: unknown): string {
+export function starName(name: unknown): string {
   return lookup(STAR_VI, name) ?? lookup(STAR_EXTRA_VI, name) ?? clean(name);
 }
 
-function branchName(i: unknown): string {
+export function branchName(i: unknown): string {
   return typeof i === 'number' && Number.isInteger(i) ? BRANCH_VI[i] ?? '?' : '?';
 }
 
-function stemName(i: unknown): string {
+export function stemName(i: unknown): string {
   return typeof i === 'number' && Number.isInteger(i) ? STEM_VI[i] ?? '?' : '?';
 }
 
@@ -75,7 +75,7 @@ function sihuaFull(v: unknown): string | null {
 }
 
 /** "Nhâm Ngọ" từ chuỗi can chi Hán (vd 壬午); ký tự lạ giữ nguyên đã làm sạch. */
-function ganzhiHan(s: string): string {
+export function ganzhiHan(s: string): string {
   return Array.from(s)
     .map(ch => {
       const si = STEM_HAN.indexOf(ch);
@@ -111,7 +111,6 @@ export function describePalace(p: Palace): string {
   const tags = [
     p.isMingGong ? 'cung Mệnh' : '',
     p.isShenGong ? 'cung Thân' : '',
-    p.isCurrentDaXian ? 'đại hạn hiện tại' : '',
   ].filter(Boolean).join(', ');
   const empty = p.isEmpty
     ? ` (cung vô chính diệu, mượn đối cung ${p.borrowedFromName ? palaceShortVi(p.borrowedFromName) : '?'}: ${
@@ -147,7 +146,7 @@ export function describeChart(chart: ZiweiChart): string {
     lines.push(`Tứ trụ (theo tiết khí): năm ${y}, tháng ${m}, ngày ${d}, giờ ${h}`);
   }
   lines.push(
-    `Ngũ hành cục: ${ju}; cung Mệnh tại ${branchName(chart.mingGongBranch)}, cung Thân tại ${branchName(chart.shenGongBranch)}; tuổi mụ hiện tại khoảng ${num(chart.currentAge)}`,
+    `Ngũ hành cục: ${ju}; cung Mệnh tại ${branchName(chart.mingGongBranch)}, cung Thân tại ${branchName(chart.shenGongBranch)}`,
   );
   if (chart.mingZhu || chart.shenZhu) {
     lines.push(

@@ -5,6 +5,7 @@ import { useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import BirthForm, { type BirthFormState } from '@/components/BirthForm';
 import AiMarkdown from '@/components/AiMarkdown';
+import AiChatInput from '@/components/AiChatInput';
 import { formToBirthInfo } from '@/lib/ziwei/share';
 import { generateChart as buildChart } from '@/lib/ziwei/algorithm';
 import {
@@ -260,26 +261,19 @@ export default function HemingPage() {
             </div>
 
             {/* Ô nhập + nút hỏi tiếp */}
-            <form
-              className="hm-ask"
-              onSubmit={e => { e.preventDefault(); if (!analyzing) runAnalysis(question || undefined); }}
-            >
-              <input
-                type="text"
-                value={question}
-                onChange={e => setQuestion(e.target.value)}
-                placeholder={UX_AI.heming.placeholder}
-                aria-label={UX_AI.heming.inputLabel}
-                enterKeyHint="send"
-                autoComplete="off"
-                disabled={analyzing}
-                className="input-base hm-input"
-              />
-              <button type="submit" disabled={analyzing} className="hm-ask-btn">
-                {analyzing && <span className="ai-spinner" aria-hidden="true" />}
-                {analyzing ? UI_T.heming.asking : UI_T.heming.ask}
-              </button>
-            </form>
+            <AiChatInput
+              value={question}
+              onChange={setQuestion}
+              onSubmit={() => { if (!analyzing) runAnalysis(question || undefined); }}
+              placeholder={UX_AI.heming.placeholder}
+              ariaLabel={UX_AI.heming.inputLabel}
+              submitLabel={UI_T.heming.ask}
+              busyLabel={UI_T.heming.asking}
+              disabled={analyzing}
+              allowEmpty
+              maxLength={1000}
+              variant="solid"
+            />
           </div>
         )}
       </main>
@@ -298,7 +292,7 @@ export default function HemingPage() {
           font-size: 14px; color: var(--tx-2); background: none; border: none; cursor: pointer; border-radius: 8px;
         }
         .hm-back:hover { color: var(--tx-0); }
-        .hm-back:focus-visible, .hm-start:focus-visible, .hm-chip:focus-visible, .hm-ask-btn:focus-visible {
+        .hm-back:focus-visible, .hm-start:focus-visible, .hm-chip:focus-visible {
           outline: 2px solid var(--ac); outline-offset: 2px;
         }
         .hm-nav { font-size: 13px; color: var(--ac-dim); letter-spacing: 0.12em; white-space: nowrap; }
@@ -327,18 +321,6 @@ export default function HemingPage() {
         }
         .hm-chip:hover:not(:disabled) { border-color: var(--ac); color: var(--ac-dim); }
         .hm-chip:disabled { opacity: 0.5; cursor: not-allowed; }
-        .hm-ask { display: flex; gap: 8px; align-items: stretch; }
-        .hm-input { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; }
-        .hm-input:focus-visible { outline: none; border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-bg); }
-        .hm-input:disabled { opacity: 0.6; }
-        .hm-ask-btn {
-          display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-          min-height: 44px; min-width: 96px; padding: 0 20px; border-radius: var(--r-sm); border: none;
-          background: var(--tx-0); color: var(--bg-0); font-size: 14px; font-weight: 500; white-space: nowrap;
-          cursor: pointer; transition: opacity 0.15s;
-        }
-        .hm-ask-btn:hover:not(:disabled) { opacity: 0.88; }
-        .hm-ask-btn:disabled { background: var(--bg-2); color: var(--tx-3); cursor: not-allowed; }
         @media (max-width: 900px) {
           .hm-grid { grid-template-columns: minmax(0, 1fr); }
         }
@@ -353,9 +335,6 @@ export default function HemingPage() {
           .hm-result { padding: 20px 16px; min-height: 260px; }
           .hm-start { width: 100%; padding: 12px 20px; }
           .hm-chip { flex: 1 1 100%; }
-        }
-        @media (max-width: 400px) {
-          .hm-ask-btn { min-width: 80px; padding: 0 14px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .hm-start { transition: none; }

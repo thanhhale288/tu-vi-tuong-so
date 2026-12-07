@@ -2,6 +2,7 @@ import { getProvider } from '@/lib/ai/provider';
 import { streamChatCompletion } from '@/lib/ai/sse';
 import { buildInterpretSystem } from '@/lib/ai/prompts/interpret';
 import { isChart } from '@/lib/ai/validate';
+import { parseFocus } from '@/lib/ai/van-han';
 import { buildSystemSafely, rateLimitResponse, readJsonObject } from '@/lib/ai/http';
 
 export const runtime = 'nodejs';
@@ -53,7 +54,10 @@ export async function POST(req: Request) {
   if (!messages) return Response.json({ error: 'invalid-messages' }, { status: 400 });
 
   const chart = body.chart;
-  const system = buildSystemSafely(() => buildInterpretSystem(chart));
+  // focus chỉ là gợi ý từ client: sai kiểu thì bỏ qua, không trả 400. Thời gian luôn lấy ở máy chủ.
+  const focus = parseFocus(body.focus);
+  const lastUserMessage = messages[messages.length - 1].content;
+  const system = buildSystemSafely(() => buildInterpretSystem(chart, new Date(), { lastUserMessage, focus }));
   if (system instanceof Response) return system;
 
   // streamChatCompletion tự trả 503 (ai-not-configured) hoặc 502 (upstream-failed) khi cần.

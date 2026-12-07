@@ -1,10 +1,10 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ZiweiChart, Palace, Star } from '@/lib/ziwei/types';
 import { boshiShenName, jiangQianShenName, suiQianShenName } from '@/lib/ziwei/shier-shen';
 import PalaceCell from './PalaceCell';
-import TimeNav, { type TimeView, getYearStemIndex, buildSiHuaOverlay } from './TimeNav';
+import TimeNav, { type TimeView, type TimeFocus, getYearStemIndex, buildSiHuaOverlay } from './TimeNav';
 import { UX_SITE } from '@/lib/i18n/vi-ux-site';
 import { VI, juLabel, palaceShort, SIHUA_FULL_VI, branchLabel } from '@/lib/i18n/vi';
 
@@ -13,6 +13,8 @@ interface ChartBoardProps {
   onStarSelect?: (star: Star, palace: Palace) => void;
   onPalaceSelect?: (palace: Palace) => void;
   onSiHuaClick?: (starName: string, siHua: string, view: TimeView) => void;
+  /** Báo vận hạn đang xem (bản mệnh / đại hạn / lưu niên + năm) để khu vực AI biết ngữ cảnh thời gian */
+  onFocusChange?: (focus: TimeFocus) => void;
 }
 
 const BRANCH_GRID_POS: Record<number, [number, number]> = {
@@ -54,10 +56,12 @@ function getSanFangSiZheng(branch: number): [number, number, number, number] {
 
 const ANIMATION_ORDER = [5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4];
 
-export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHuaClick }: ChartBoardProps) {
+export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHuaClick, onFocusChange }: ChartBoardProps) {
   const [selectedBranch, setSelectedBranch] = useState<number | null>(null);
   const [timeView, setTimeView] = useState<TimeView>('mingpan');
   const [liunianYear, setLiunianYear] = useState<number>(new Date().getFullYear());
+
+  useEffect(() => { onFocusChange?.({ view: timeView, year: liunianYear }); }, [timeView, liunianYear]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const palaceMap: Record<number, Palace> = {};
   chart.palaces.forEach(p => { palaceMap[p.branch] = p; });

@@ -7,6 +7,8 @@ import { VI } from '@/lib/i18n/vi';
 import { UX_AI } from '@/lib/i18n/vi-ux-ai';
 import { assertAiResponse, readAiStream, toAiFailure, aiFailureMessage, AiRequestError, type AiFailure } from '@/lib/sse-client';
 import AiMarkdown from './AiMarkdown';
+import AiChatInput from './AiChatInput';
+import { type TimeFocus, toFocusPayload } from './TimeNav';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -17,6 +19,8 @@ interface Message {
 
 interface ChatPanelProps {
   chart: ZiweiChart;
+  /** Vận hạn đang xem trên lá số, gửi kèm mọi yêu cầu để AI biết đang nói về đại hạn / năm nào */
+  focus?: TimeFocus;
 }
 
 /** Danh sách gửi lên API: bỏ tin báo lỗi và tin người dùng đã bị lỗi. */
@@ -26,7 +30,7 @@ function toApiMessages(list: Message[]) {
     .map(m => ({ role: m.role, content: m.content }));
 }
 
-export default function ChatPanel({ chart }: ChatPanelProps) {
+export default function ChatPanel({ chart, focus }: ChatPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -44,6 +48,17 @@ export default function ChatPanel({ chart }: ChatPanelProps) {
     const el = scrollRef.current;
     if (el) stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
   };
+
+  // Ô nhập cao lên thì vùng tin nhắn co lại: giữ vị trí cuối nếu đang ở cuối
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const obs = new ResizeObserver(() => {
+      if (stickToBottom.current) el.scrollTop = el.scrollHeight;
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const sendMessage = async (text: string, base: Message[] = messages) => {
     if (!text.trim() || loading) return;
@@ -64,7 +79,11 @@ export default function ChatPanel({ chart }: ChatPanelProps) {
       const res = await fetch('/api/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chart, messages: toApiMessages([...base, userMsg]) }),
+        body: JSON.stringify({
+          chart,
+          messages: toApiMessages([...base, userMsg]),
+          focus: toFocusPayload(focus ?? { view: 'mingpan', year: new Date().getFullYear() }),
+        }),
       });
       const body = await assertAiResponse(res);
 
@@ -126,7 +145,7 @@ export default function ChatPanel({ chart }: ChatPanelProps) {
               {tc.empty}
             </p>
             <div role="group" aria-label={UX_AI.chat.presetsLabel} className="mt-5 flex flex-wrap justify-center gap-2">
-              {tc.presets.map((q, i) => (
+              {[...tc.presets, ...UX_AI.chat.extraPresets].map((q, i) => (
                 <button
                   key={i}
                   type="button"
@@ -217,47 +236,19 @@ export default function ChatPanel({ chart }: ChatPanelProps) {
         )}
       </div>
 
-      <form
-        onSubmit={e => { e.preventDefault(); sendMessage(input); }}
-        className="px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex-shrink-0"
+      <AiChatInput
+        value={input}
+        onChange={setInput}
+        onSubmit={() => sendMessage(input)}
+        placeholder={tc.placeholder}
+        ariaLabel={UX_AI.chat.inputLabel}
+        submitLabel={tc.send}
+        busyLabel={ti.typing}
+        disabled={loading}
+        maxLength={6000}
+        className="flex-shrink-0 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         style={{ borderTop: '1px solid var(--t-border)' }}
-      >
-        <div className="flex gap-2 items-stretch">
-          <input
-            type="text"
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onFocus={e => {
-              const el = e.currentTarget;
-              setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 300); // tránh bị bàn phím ảo che
-            }}
-            placeholder={tc.placeholder}
-            aria-label={UX_AI.chat.inputLabel}
-            enterKeyHint="send"
-            autoComplete="off"
-            disabled={loading}
-            className="ai-input min-w-0 flex-1 min-h-[44px] rounded-lg px-3.5 py-2.5 text-[16px] leading-snug transition-colors disabled:opacity-60"
-            style={{
-              background: 'var(--t-card)',
-              border: '1px solid var(--t-border)',
-              color: 'var(--t-text)',
-            }}
-          />
-          <button
-            type="submit"
-            disabled={loading || !input.trim()}
-            className="ai-focus inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-4 rounded-lg text-[14px] font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
-            style={{
-              background: 'rgba(212,168,67,0.15)',
-              border: '1px solid rgba(212,168,67,0.3)',
-              color: 'var(--ac-dim)',
-            }}
-          >
-            {loading && <span className="ai-spinner" aria-hidden="true" />}
-            {loading ? ti.typing : tc.send}
-          </button>
-        </div>
-      </form>
+      />
     </div>
   );
 }

@@ -28,6 +28,7 @@ const births: BirthInfo[] = [
   { year: 2003, month: 12, day: 15, hour: 0, gender: 'female' },
 ];
 const charts = births.map(b => generateChart(b));
+const NOW = new Date('2026-12-08T03:00:00Z'); // 10:00 08/12/2026 giờ Việt Nam
 
 check('isChart nhận lá số thật', charts.every(isChart));
 check('isChart từ chối dữ liệu rỗng', !isChart({}) && !isChart(null) && !isChart('x'));
@@ -37,7 +38,7 @@ let pairs = 0;
 const problems = new Set<string>();
 for (const a of charts) {
   for (const b of charts) {
-    const sys = buildHemingSystem(a, b);
+    const sys = buildHemingSystem(a, b, NOW);
     pairs++;
     const han = hanOf(sys);
     if (han) problems.add(`chữ Hán: ${han}`);
@@ -57,7 +58,7 @@ for (const a of charts) {
 }
 check(`${pairs} cặp lá số: không chữ Hán, đủ Lá số A/B, đủ guardrail`, problems.size === 0, [...problems].join(' | '));
 
-const sample = buildHemingSystem(charts[0], charts[1]);
+const sample = buildHemingSystem(charts[0], charts[1], NOW);
 check('có đề mục Tổng quan duyên phận', sample.includes('**【Tổng quan duyên phận】**'));
 check('có đề mục Điểm hợp', sample.includes('**【Điểm hợp】**'));
 check('có thang điểm 5 sao', sample.includes('- 5 sao:') && sample.includes('- 1 sao:'));

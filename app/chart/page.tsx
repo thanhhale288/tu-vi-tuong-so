@@ -5,6 +5,7 @@ import ChartBoard from '@/components/ChartBoard';
 import InsightPanel from '@/components/InsightPanel';
 import ChartSummary from '@/components/ChartSummary';
 import { generateChart } from '@/lib/ziwei/algorithm';
+import type { TimeFocus } from '@/components/TimeNav';
 import type { BirthInfo, ZiweiChart, Palace } from '@/lib/ziwei/types';
 import { VI } from '@/lib/i18n/vi';
 
@@ -14,6 +15,8 @@ import { VI } from '@/lib/i18n/vi';
 export default function ChartPage() {
   const [chart, setChart] = useState<ZiweiChart | null>(null);
   const [selectedPalace, setSelectedPalace] = useState<Palace | null>(null);
+  // Vận hạn đang xem trên lá số (ChartBoard báo lên) — gửi kèm mọi yêu cầu AI
+  const [timeFocus, setTimeFocus] = useState<TimeFocus>(() => ({ view: 'mingpan', year: new Date().getFullYear() }));
   const t = VI.chart;
 
   if (!chart) {
@@ -48,10 +51,10 @@ export default function ChartPage() {
         style={{ gap: 20, alignItems: 'start' }}
       >
         <div className="space-y-4">
-          <ChartBoard chart={chart} onPalaceSelect={setSelectedPalace} />
+          <ChartBoard chart={chart} onPalaceSelect={setSelectedPalace} onFocusChange={setTimeFocus} />
           <ChartSummary chart={chart} />
         </div>
-        <InsightPanel chart={chart} selectedPalace={selectedPalace} />
+        <InsightPanel chart={chart} selectedPalace={selectedPalace} focus={timeFocus} />
       </div>
     </main>
   );

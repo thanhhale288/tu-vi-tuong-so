@@ -14,6 +14,10 @@ export const UX_AI = {
     retry: 'Thử lại',
   },
   interrupted: 'Phản hồi bị gián đoạn, hãy thử lại',
+  /** Ô nhập nhiều dòng dùng chung */
+  input: {
+    enterHint: 'Enter để gửi · Shift+Enter xuống dòng',
+  },
   insight: {
     topicsLabel: 'Chủ đề luận giải',
     answersLabel: 'Kết quả luận giải AI',
@@ -24,6 +28,57 @@ export const UX_AI = {
     inputLabel: 'Câu hỏi về lá số',
     presetsLabel: 'Gợi ý câu hỏi',
     waiting: 'Đang chờ phản hồi…',
+    /** Gợi ý về vận năm, nối thêm vào VI.chat.presets */
+    extraPresets: ['Năm nay của tôi thế nào?', 'Năm sau có gì cần lưu ý?'],
+  },
+  /** Luận vận hạn theo đại hạn / lưu niên đang xem trên lá số (gửi kèm focus cho máy chủ) */
+  time: {
+    yearButton: (year: number) => `Lưu niên ${year}`,
+    daxianButton: 'Đại hạn hiện tại',
+    /** Mục ngắn nối vào cuối các prompt chủ đề */
+    thisYearSection: (year: number, ganzhi: string) =>
+      `**【Vận năm nay】**
+Một đến hai câu về vận lưu niên năm ${year} (${ganzhi}) liên quan đến chủ đề này, dựa vào dữ liệu vận hạn đã cung cấp.`,
+    yearPrompt: (year: number, ganzhi: string) =>
+      `Hãy luận vận lưu niên năm ${year} (${ganzhi}) của lá số này, dựa vào dữ liệu vận hạn đã cung cấp (đại hạn hiện tại, cung lưu Mệnh, tứ hóa lưu niên của năm ${year}). Trình bày đúng theo các đề mục sau, giữ nguyên tiêu đề:
+
+**【Tổng quan năm ${year} (${ganzhi})】**
+Khí tượng chung của năm và mối liên hệ với đại hạn đang đi.
+
+**【Cung lưu Mệnh và tam phương】**
+Lưu Mệnh rơi vào cung nào, tam phương tứ chính được hỗ trợ hay xung phá.
+
+**【Tứ hóa lưu niên】**
+Lộc · Quyền · Khoa · Kỵ của năm rơi vào đâu, tác động ra sao.
+
+**【Tình cảm – Sự nghiệp – Tài lộc – Sức khỏe】**
+Mỗi mảng một đến hai câu.
+
+**【Tháng cần lưu ý】**
+Các tháng âm lịch thuận lợi và các tháng cần thận trọng.
+
+**【Lời khuyên】**
+Việc nên làm, việc nên tránh trong năm ${year}.`,
+    daxianPrompt: (span: string | null, palace: string | null) =>
+      `Hãy luận vận đại hạn hiện tại của lá số này${span ? ` (${span})` : ''}${palace ? `, đại hạn đang đóng ở cung ${palace}` : ''}, dựa vào dữ liệu vận hạn đã cung cấp. Trình bày đúng theo các đề mục sau, giữ nguyên tiêu đề:
+
+**【Tổng quan đại hạn】**
+Khí tượng chung của giai đoạn mười năm này.
+
+**【Cung đại hạn Mệnh và tam phương】**
+Đại hạn Mệnh rơi vào cung nào, tam phương tứ chính được hỗ trợ hay xung phá.
+
+**【Tứ hóa đại hạn】**
+Lộc · Quyền · Khoa · Kỵ của đại hạn rơi vào đâu, tác động ra sao.
+
+**【Tình cảm – Sự nghiệp – Tài lộc – Sức khỏe】**
+Mỗi mảng một đến hai câu.
+
+**【Giai đoạn cần lưu ý】**
+Những năm thuận lợi và những năm cần thận trọng trong đại hạn.
+
+**【Lời khuyên】**
+Việc nên làm, việc nên tránh trong đại hạn này.`,
   },
   heming: {
     backLabel: 'Quay lại trang chủ',

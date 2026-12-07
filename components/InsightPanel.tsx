@@ -3,11 +3,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ZiweiChart, Palace } from '@/lib/ziwei/types';
-import type { TimeView } from './TimeNav';
-import { VI, palaceShort, starShort, siHuaLabel } from '@/lib/i18n/vi';
+import { type TimeView, type TimeFocus, getYearStemIndex, toFocusPayload } from './TimeNav';
+import { VI, STEM_VI, BRANCH_VI, palaceShort, starShort, siHuaLabel } from '@/lib/i18n/vi';
 import { UX_AI } from '@/lib/i18n/vi-ux-ai';
 import { assertAiResponse, readAiStream, toAiFailure, aiFailureMessage, AiRequestError, type AiFailure } from '@/lib/sse-client';
 import AiMarkdown from './AiMarkdown';
+import AiChatInput from './AiChatInput';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -15,6 +16,7 @@ interface Message {
   hidden?: boolean;       // không hiện bong bóng người dùng cho tin tự sinh / chọn chủ đề
   interrupted?: boolean;  // luồng bị đứt giữa chừng: hiện ghi chú ở cuối câu trả lời
   failure?: AiFailure;    // tin báo lỗi (không gửi lại cho API)
+  focus?: TimeFocus;      // vận hạn đang xem lúc gửi (dùng lại khi thử lại)
 }
 
 interface SelectedSiHua {
@@ -27,6 +29,8 @@ interface InsightPanelProps {
   chart: ZiweiChart;
   selectedPalace?: Palace | null;
   selectedSiHua?: SelectedSiHua | null;
+  /** Vận hạn đang xem trên lá số (bản mệnh / đại hạn / lưu niên + năm), gửi kèm mọi yêu cầu */
+  focus?: TimeFocus;
 }
 
 const TOPICS = [
@@ -110,6 +114,38 @@ const PALACE_ROLES: Record<string, string> = {
   '父母宫': 'quan hệ phụ mẫu, văn thư khế ước',
 };
 
+const DEFAULT_FOCUS: TimeFocus = { view: 'mingpan' };
+const TIME_TOPIC = 'time';
+
+/** Can chi của năm dương lịch (Hán Việt), vd: Bính Ngọ */
+function yearGanzhi(year: number): string {
+  return `${STEM_VI[getYearStemIndex(year)]} ${BRANCH_VI[(((year - 4) % 12) + 12) % 12]}`;
+}
+
+/** Năm đang chọn (hợp lệ 1900–2100), mặc định năm hiện tại của thiết bị */
+function focusYear(focus: TimeFocus): number {
+  return toFocusPayload(focus).year ?? new Date().getFullYear();
+}
+
+/** Prompt chủ đề + mục ngắn "Vận năm nay" theo năm đang chọn */
+function topicPrompt(key: string, focus: TimeFocus): string {
+  const year = focusYear(focus);
+  return `${TOPIC_PROMPTS[key]}\n\n${UX_AI.time.thisYearSection(year, yearGanzhi(year))}`;
+}
+
+/** Prompt nút vận hạn: đại hạn hiện tại khi đang xem đại hạn, ngược lại luận lưu niên năm đang chọn */
+function timePrompt(chart: ZiweiChart, focus: TimeFocus): string {
+  if (focus.view === 'daxian') {
+    const dx = chart.daXians[chart.currentDaXianIndex];
+    return UX_AI.time.daxianPrompt(
+      dx ? VI.board.age(dx.startAge, dx.endAge) : null,
+      dx ? palaceShort(dx.palaceName) : null,
+    );
+  }
+  const year = focusYear(focus);
+  return UX_AI.time.yearPrompt(year, yearGanzhi(year));
+}
+
 /** Danh sách gửi lên API: bỏ tin báo lỗi và tin người dùng đã bị lỗi. */
 function toApiMessages(list: Message[]) {
   return list
@@ -117,13 +153,14 @@ function toApiMessages(list: Message[]) {
     .map(m => ({ role: m.role, content: m.content }));
 }
 
-export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: InsightPanelProps) {
+export default function InsightPanel({ chart, selectedPalace, selectedSiHua, focus = DEFAULT_FOCUS }: InsightPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeTopic, setActiveTopic] = useState<string>('overview');
   const messagesRef = useRef<Message[]>([]); // bản luôn mới nhất cho các closure
   const loadingRef = useRef(false);
+  const focusRef = useRef<TimeFocus>(focus); // vận hạn mới nhất cho các closure
   const autoLoaded = useRef(false);
   const lastPalaceBranch = useRef<number | undefined>(undefined);
   const lastSiHuaKey = useRef<string | undefined>(undefined);
@@ -133,6 +170,7 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: I
   // Đồng bộ ref
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { loadingRef.current = loading; }, [loading]);
+  useEffect(() => { focusRef.current = focus; }, [focus]);
 
   // Tự cuộn xuống cuối (trừ khi người dùng đã cuộn lên đọc)
   useEffect(() => {
@@ -145,11 +183,22 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: I
     if (el) stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
   };
 
+  // Ô nhập cao lên thì vùng tin nhắn co lại: giữ vị trí cuối nếu đang ở cuối
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const obs = new ResizeObserver(() => {
+      if (stickToBottom.current) el.scrollTop = el.scrollHeight;
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   // Tự sinh phần tổng quan khi mở panel
   useEffect(() => {
     if (autoLoaded.current) return;
     autoLoaded.current = true;
-    sendMessage(TOPIC_PROMPTS.overview, true);
+    sendMessage(topicPrompt('overview', focusRef.current), true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Chèn phân tích cung khi chọn một cung
@@ -201,7 +250,7 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: I
     sendMessage(prompt, true);
   }, [selectedSiHua]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const streamResponse = async (apiMessages: { role: 'user' | 'assistant'; content: string }[]) => {
+  const streamResponse = async (apiMessages: { role: 'user' | 'assistant'; content: string }[], reqFocus: TimeFocus) => {
     let placeholderAdded = false;
     const patchLast = (patch: Partial<Message>) => setMessages(prev => {
       const updated = [...prev];
@@ -212,7 +261,7 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: I
       const res = await fetch('/api/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chart, messages: apiMessages }),
+        body: JSON.stringify({ chart, messages: apiMessages, focus: toFocusPayload(reqFocus) }),
       });
       const body = await assertAiResponse(res);
 
@@ -241,18 +290,18 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: I
     }
   };
 
-  const sendMessage = (text: string, hidden = false) => {
+  const sendMessage = (text: string, hidden = false, reqFocus: TimeFocus = focusRef.current) => {
     if (!text.trim() || loadingRef.current) return;
     loadingRef.current = true;
     setLoading(true);
     stickToBottom.current = true;
 
-    const userMsg: Message = { role: 'user', content: text, hidden };
+    const userMsg: Message = { role: 'user', content: text, hidden, focus: reqFocus };
     const apiMessages = toApiMessages([...messagesRef.current, userMsg]);
 
     setMessages(prev => [...prev, userMsg]);
     setInput('');
-    streamResponse(apiMessages);
+    streamResponse(apiMessages, reqFocus);
   };
 
   // Thử lại: bỏ tin báo lỗi cùng tin người dùng đã gây lỗi rồi gửi lại
@@ -265,14 +314,22 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: I
     const rest = list.slice(0, -2);
     messagesRef.current = rest;
     setMessages(rest);
-    sendMessage(prevUser.content, prevUser.hidden);
+    sendMessage(prevUser.content, prevUser.hidden, prevUser.focus);
   };
 
   const handleTopicClick = (topicKey: string) => {
     if (loadingRef.current) return;
     setActiveTopic(topicKey);
-    sendMessage(TOPIC_PROMPTS[topicKey], true);
+    sendMessage(topicPrompt(topicKey, focusRef.current), true);
   };
+
+  // Nút vận hạn: gửi theo đại hạn / lưu niên đang chọn (chỉ gửi khi bấm, không tự gửi khi đổi năm)
+  const handleTimeClick = () => {
+    if (loadingRef.current) return;
+    setActiveTopic(TIME_TOPIC);
+    sendMessage(timePrompt(chart, focusRef.current), true);
+  };
+  const timeLabel = focus.view === 'daxian' ? UX_AI.time.daxianButton : UX_AI.time.yearButton(focusYear(focus));
 
   const handleSend = () => {
     sendMessage(input);
@@ -312,6 +369,21 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: I
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={handleTimeClick}
+            disabled={loading}
+            aria-pressed={activeTopic === TIME_TOPIC}
+            className="ai-focus col-span-full min-h-[40px] px-2 py-1.5 text-[13px] leading-tight font-medium rounded-lg transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{
+              background: activeTopic === TIME_TOPIC ? 'rgba(212,168,67,0.12)' : 'transparent',
+              border: `1px ${activeTopic === TIME_TOPIC ? 'solid' : 'dashed'} ${activeTopic === TIME_TOPIC ? 'rgba(212,168,67,0.35)' : 'var(--bdr-med)'}`,
+              color: activeTopic === TIME_TOPIC ? 'var(--ac-dim)' : 'var(--t-text2)',
+            }}
+          >
+            <span aria-hidden="true" style={{ color: 'var(--t-gold)', opacity: 0.7 }}>✦ </span>
+            {timeLabel}
+          </button>
         </div>
       </div>
 
@@ -418,47 +490,19 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: I
       </div>
 
       {/* ── Ô nhập ── */}
-      <form
-        onSubmit={e => { e.preventDefault(); handleSend(); }}
+      <AiChatInput
+        value={input}
+        onChange={setInput}
+        onSubmit={handleSend}
+        placeholder={VI.insight.placeholder}
+        ariaLabel={UX_AI.insight.inputLabel}
+        submitLabel={VI.insight.ask}
+        busyLabel={VI.insight.typing}
+        disabled={loading}
+        maxLength={6000}
         className="flex-shrink-0 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         style={{ borderTop: '1px solid var(--t-border)' }}
-      >
-        <div className="flex gap-2 items-stretch">
-          <input
-            type="text"
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onFocus={e => {
-              const el = e.currentTarget;
-              setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 300); // tránh bị bàn phím ảo che
-            }}
-            placeholder={VI.insight.placeholder}
-            aria-label={UX_AI.insight.inputLabel}
-            enterKeyHint="send"
-            autoComplete="off"
-            disabled={loading}
-            className="ai-input min-w-0 flex-1 min-h-[44px] rounded-lg px-3.5 py-2.5 text-[16px] leading-snug transition-colors disabled:opacity-60"
-            style={{
-              background: 'var(--t-card)',
-              border: '1px solid var(--t-border)',
-              color: 'var(--t-text)',
-            }}
-          />
-          <button
-            type="submit"
-            disabled={loading || !input.trim()}
-            className="ai-focus inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-4 rounded-lg text-[14px] font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
-            style={{
-              background: 'rgba(212,168,67,0.15)',
-              border: '1px solid rgba(212,168,67,0.3)',
-              color: 'var(--ac-dim)',
-            }}
-          >
-            {loading && <span className="ai-spinner" aria-hidden="true" />}
-            {loading ? VI.insight.typing : VI.insight.ask}
-          </button>
-        </div>
-      </form>
+      />
 
     </div>
   );

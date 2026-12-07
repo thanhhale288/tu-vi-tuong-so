@@ -61,6 +61,7 @@ function isLunarInfo(v: unknown): boolean {
 function isDaXian(v: unknown): boolean {
   if (!isRec(v)) return false;
   return isNum(v.startAge) && isNum(v.endAge) && isStr(v.palaceName, 20)
+    && optional(v.palaceBranch, x => isIntIn(x, 0, 11))
     && optional(v.siHua, x => isRec(x) && isStr(x.lu) && isStr(x.quan) && isStr(x.ke) && isStr(x.ji));
 }
 

@@ -6,6 +6,8 @@
 import type { Palace, ZiweiChart } from '@/lib/ziwei/types';
 import { AI_GUARDRAILS, DATA_REMINDER } from '../guardrails';
 import { describeChart } from '../chart-context';
+import { describeNow } from '../now';
+import { describeVanHanBrief } from '../van-han';
 import { SIHUA_FULL_VI, palaceShort } from '@/lib/i18n/vi';
 import { STAR_VI } from '@/lib/i18n/vi-stars';
 import { lookup } from '../sanitize';
@@ -35,7 +37,8 @@ Phong cách luận giải:
 - Có cấu trúc, rõ ràng, cụ thể; chỉ dựa vào sao, cung và Tứ Hóa thực sự có trong hai lá số.
 - Khi luận hôn nhân, xem đồng thời cung Mệnh, cung Phu Thê và cung Phúc Đức của cả hai bên. Khi luận hợp tác, xem cung Quan Lộc, cung Giao Hữu (Nô Bộc), cung Huynh Đệ và cung Phúc Đức.
 - Luôn nói rõ lá số nào đang được nhắc tới ("Lá số A", "Lá số B"); nêu cả điểm hợp lẫn điểm cần mài giũa của cả hai bên một cách công bằng.
-- Giọng điệu điềm đạm, ấm áp, dễ hiểu; giải thích ngắn gọn thuật ngữ khi người dùng có thể chưa quen; cuối phần đưa lời khuyên thực tế, có thể áp dụng được.`;
+- Giọng điệu điềm đạm, ấm áp, dễ hiểu; giải thích ngắn gọn thuật ngữ khi người dùng có thể chưa quen; cuối phần đưa lời khuyên thực tế, có thể áp dụng được.
+- Bạn biết thời điểm hiện tại qua khối "Thời điểm hiện tại" và có sẵn đại hạn, lưu niên hiện tại của cả hai người trong các khối <van_han_A>, <van_han_B>; dùng chúng khi nói về thời điểm thuận lợi, tuổi mụ hay năm nay, không được nói là không biết ngày hay lưu niên hiện tại.`;
 
 export const HEMING_OUTPUT_FORMAT = `## Cấu trúc đầu ra mặc định
 Nếu người dùng không yêu cầu cấu trúc riêng, trình bày theo các đề mục sau (giữ nguyên tiêu đề, mỗi đề mục viết thành đoạn ngắn gọn):
@@ -121,10 +124,12 @@ function summarizeFuqi(chart: ZiweiChart): string {
   return lines.length ? lines.join('\n') : '- Không có chính tinh hay Tứ Hóa đáng kể trong kho tri thức cho cung Phu Thê này.';
 }
 
-/** Ghép system prompt với hai lá số (đã mô tả bằng tiếng Việt) và tóm tắt cung Phu Thê mỗi bên. */
-export function buildHemingSystem(chartA: ZiweiChart, chartB: ZiweiChart): string {
+/** Ghép system prompt với thời điểm hiện tại, hai lá số (đã mô tả bằng tiếng Việt), tóm tắt cung Phu Thê và vận hạn hiện tại mỗi bên. */
+export function buildHemingSystem(chartA: ZiweiChart, chartB: ZiweiChart, now: Date): string {
   const fuqi = palaceShort('夫妻');
   return `${HEMING_SYSTEM_PROMPT}
+
+${describeNow(now)}
 
 ### Lá số A
 <la_so_A>
@@ -141,6 +146,10 @@ ${describeChart(chartB)}
 Tóm tắt cung ${fuqi} của Lá số B (tra từ kho tri thức, chỉ để tham khảo):
 ${summarizeFuqi(chartB)}
 </la_so_B>
+
+${describeVanHanBrief(chartA, now, 'van_han_A', '### Vận hạn hiện tại của Lá số A')}
+
+${describeVanHanBrief(chartB, now, 'van_han_B', '### Vận hạn hiện tại của Lá số B')}
 
 ${DATA_REMINDER}`;
 }
