@@ -1,27 +1,28 @@
 'use client';
+import { UI_T } from '@/lib/i18n/vi-ui-t';
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// 公告版本号——以后想再弹新公告，改这里就行（旧版 key 失效，新版重新弹一次）
+// Phiên bản thông báo: muốn hiện thông báo mới thì đổi ở đây (key cũ vô hiệu, bản mới hiện lại một lần)
 const ANNOUNCEMENT_VERSION = '2026-05-01';
 const STORAGE_KEY = `announcement_seen_${ANNOUNCEMENT_VERSION}`;
 
 export default function AnnouncementModal() {
-  // 默认不开，client 端 useEffect 检查 localStorage 后立即决定是否弹出。
-  // 没看过 → 立即覆盖首页；看过 → 不再弹。
+  // Mặc định đóng; useEffect phía client kiểm tra localStorage rồi quyết định có mở hay không.
+  // Chưa xem → phủ lên trang chủ ngay; đã xem → không hiện lại.
   const [open, setOpen] = useState(false);
-  const [decided, setDecided] = useState(false); // hydration 完成标志
+  const [decided, setDecided] = useState(false); // cờ đã hydrate xong
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
       const seen = localStorage.getItem(STORAGE_KEY);
       if (!seen) setOpen(true);
-    } catch { /* localStorage 可能被禁，忽略 */ }
+    } catch { /* localStorage có thể bị chặn, bỏ qua */ }
     setDecided(true);
   }, []);
 
-  // 公告打开时锁住 body 滚动，防止背后首页可滚（仪式感更强）
+  // Khóa cuộn body khi thông báo mở để trang chủ phía sau không cuộn được
   useEffect(() => {
     if (typeof document === 'undefined') return;
     if (open) {
@@ -46,14 +47,17 @@ export default function AnnouncementModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          // 不点击外部关闭——强制用户按"我知道了"按钮才能进入首页
+          // Không đóng khi bấm ra ngoài: người dùng phải bấm nút xác nhận mới vào trang chủ
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="announcement-title"
           style={{
             position: 'fixed', inset: 0, zIndex: 9999,
             background: 'rgba(20,12,2,0.88)',
             backdropFilter: 'blur(10px)',
             WebkitBackdropFilter: 'blur(10px)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: '16px',
+            padding: '12px',
           }}
         >
           <motion.div
@@ -67,48 +71,48 @@ export default function AnnouncementModal() {
               borderRadius: '20px',
               width: '100%',
               maxWidth: '640px',
-              maxHeight: 'min(85vh, 760px)',
+              maxHeight: 'min(calc(100dvh - 24px), 760px)',
               overflow: 'hidden',
               boxShadow: '0 24px 80px rgba(60,30,10,0.4), 0 4px 16px rgba(60,30,10,0.2)',
               border: '1px solid rgba(184,146,42,0.25)',
               display: 'flex',
               flexDirection: 'column',
-              fontFamily: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+              fontFamily: 'var(--font), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
             }}
           >
-            {/* 顶部装饰 + 关闭按钮 */}
+            {/* Phần đầu + nút đóng */}
             <div style={{
-              padding: '22px 28px 14px',
+              padding: '18px 56px 12px 20px',
               borderBottom: '1px solid rgba(184,146,42,0.15)',
               background: 'linear-gradient(180deg, rgba(184,146,42,0.08) 0%, transparent 100%)',
               flexShrink: 0,
               position: 'relative',
             }}>
-              <div style={{ fontSize: '12px', letterSpacing: '0.4em', color: '#b8922a', opacity: 0.7, marginBottom: '6px' }}>
+              <div style={{ fontSize: '12px', letterSpacing: '0.25em', color: '#8b6a14', opacity: 0.85, marginBottom: '6px' }}>
                 A LETTER TO USERS
               </div>
-              <h2 style={{ fontSize: '19px', fontWeight: 700, color: '#3d2f10', letterSpacing: '0.08em', margin: 0 }}>
-                致正在使用这个平台的你
+              <h2 id="announcement-title" style={{ fontSize: '19px', fontWeight: 700, color: '#3d2f10', letterSpacing: '0.02em', lineHeight: 1.4, margin: 0, textWrap: 'balance' }}>
+                {UI_T.announcement.heading}
               </h2>
               <button
                 onClick={close}
-                aria-label="关闭"
+                aria-label={UI_T.announcement.close}
                 style={{
-                  position: 'absolute', top: '14px', right: '16px',
-                  width: '28px', height: '28px',
+                  position: 'absolute', top: '8px', right: '8px',
+                  width: '40px', height: '40px',
                   background: 'rgba(184,146,42,0.08)',
                   border: '1px solid rgba(184,146,42,0.2)',
                   borderRadius: '50%',
-                  color: '#7a5e2a', fontSize: '14px',
+                  color: '#7a5e2a', fontSize: '20px',
                   cursor: 'pointer', lineHeight: 1,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}
               >×</button>
             </div>
 
-            {/* 限时免费 banner（最关键信息，置顶强调）*/}
+            {/* Banner miễn phí có thời hạn (thông tin quan trọng nhất, đặt trên cùng) */}
             <div style={{
-              margin: '14px 22px 0',
+              margin: '12px 16px 0',
               padding: '12px 16px',
               background: 'linear-gradient(135deg, #fff5e3 0%, #ffe1c0 100%)',
               border: '1.5px dashed rgba(232,132,62,0.5)',
@@ -116,33 +120,34 @@ export default function AnnouncementModal() {
               flexShrink: 0,
               textAlign: 'center',
             }}>
-              <div style={{ fontSize: '12px', letterSpacing: '0.3em', color: '#c45a2d', marginBottom: '4px', fontWeight: 600 }}>
-                LIMITED TIME · 限时回馈
+              <div style={{ fontSize: '12px', letterSpacing: '0.12em', color: '#b0481f', marginBottom: '4px', fontWeight: 600, lineHeight: 1.5 }}>
+                {UI_T.announcement.limited}
               </div>
               <div style={{ fontSize: '14px', color: '#8b3a1a', fontWeight: 600, lineHeight: 1.6 }}>
-                <span style={{ fontSize: '16px', color: '#c45a2d', fontWeight: 700 }}>5 月 1 日 — 5 月 8 日</span>
+                <span style={{ fontSize: '16px', color: '#c45a2d', fontWeight: 700 }}>{UI_T.announcement.freeRange}</span>
                 <br />
-                平台全部功能 + AI 提问 全部免费开放
+                {UI_T.announcement.freeBody}
               </div>
             </div>
 
-            {/* 正文（可滚动）*/}
+            {/* Nội dung (cuộn trong khung) */}
             <div style={{
-              padding: '18px 28px 24px',
+              padding: '16px 20px 20px',
               overflowY: 'auto',
+              overscrollBehavior: 'contain',
               fontSize: '14px',
               lineHeight: 1.85,
               color: '#5a4a30',
               flex: 1,
             }}>
               <p style={{ margin: '0 0 12px' }}>
-                说实话，我真的没想到会有这么大的流量。
+                {UI_T.announcement.p1}
               </p>
               <p style={{ margin: '0 0 12px' }}>
-                最开始做这个平台，我的初心其实很简单：在 AI 时代，把倪师这套原本复杂、门槛很高的体系，尽量做得更简单、更高效、更容易理解。
+                {UI_T.announcement.p2}
               </p>
               <p style={{ margin: '0 0 12px' }}>
-                不一定每个人都要先学很久、看很多书，才能接触这些内容。我们希望通过这个平台，让大家用更轻松的方式，获得一些对自我、人生阶段、选择方向的参考和启发。
+                {UI_T.announcement.p3}
               </p>
               <p style={{
                 margin: '0 0 12px',
@@ -153,28 +158,28 @@ export default function AnnouncementModal() {
                 fontStyle: 'italic',
                 color: '#7a5e2a',
               }}>
-                倪师曾说过一句话：人怎么可能发明出完全没有用的东西呢？
+                {UI_T.announcement.p4}
               </p>
               <p style={{ margin: '0 0 12px' }}>
-                我一直觉得，易经如此，紫微斗数也是如此。它们真正有价值的地方，不是让人被某个结果困住，而是让我们更早看见自己的性格惯性、人生课题和选择方向。看见之后，才有机会调整；理解之后，才有机会变得更好。
+                {UI_T.announcement.p5}
               </p>
               <p style={{ margin: '0 0 12px' }}>
-                至于那些说&ldquo;你当下在看这些，其实也是命运的一部分&rdquo;之类的话，我就不多评价了。
+                {UI_T.announcement.p6}
               </p>
               <p style={{ margin: '0 0 12px' }}>
-                这几天账号被小红书抬走了，<strong style={{ color: '#c45a2d' }}>5 月 3 号开始恢复正常更新。</strong>
+                {UI_T.announcement.p7Before}<strong style={{ color: '#c45a2d' }}>{UI_T.announcement.p7Strong}</strong>
               </p>
               <p style={{ margin: '0 0 16px', color: '#3d2f10', fontWeight: 500 }}>
-                最后，真心祝愿大家都能越来越了解自己，越来越爱自己，也越来越有能力爱身边的人。
+                {UI_T.announcement.p8}
               </p>
               <p style={{ margin: 0, textAlign: 'right', fontSize: '13px', color: '#7a5e2a' }}>
-                ——谢谢大家 🙏
+                {UI_T.announcement.thanks}
               </p>
             </div>
 
-            {/* 底部按钮 */}
+            {/* Nút dưới cùng */}
             <div style={{
-              padding: '14px 22px',
+              padding: '12px 16px',
               borderTop: '1px solid rgba(184,146,42,0.15)',
               background: 'rgba(184,146,42,0.04)',
               display: 'flex',
@@ -183,21 +188,24 @@ export default function AnnouncementModal() {
               flexShrink: 0,
             }}>
               <button
+                type="button"
                 onClick={close}
+                className="announce-ok"
                 style={{
                   padding: '10px 24px',
+                  minHeight: '44px',
                   background: 'linear-gradient(135deg, #b8922a 0%, #9a7a20 100%)',
                   color: '#fff',
                   border: 'none',
                   borderRadius: '10px',
-                  fontSize: '13px',
-                  letterSpacing: '0.1em',
+                  fontSize: '14px',
+                  letterSpacing: '0.04em',
                   fontWeight: 500,
                   cursor: 'pointer',
                   boxShadow: '0 4px 12px rgba(184,146,42,0.3)',
                 }}
               >
-                我知道了
+                {UI_T.announcement.ok}
               </button>
             </div>
           </motion.div>

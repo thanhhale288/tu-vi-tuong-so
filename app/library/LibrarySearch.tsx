@@ -1,9 +1,10 @@
 'use client';
+import { UI_T } from '@/lib/i18n/vi-ui-t';
 
 /**
- * 古籍库搜索框 — client component
+ * Ô tìm kiếm kho cổ tịch — client component
  *
- * 输入 → 实时搜索 → 跳转 /library/search?q=xxx
+ * Nhập → tìm → chuyển tới /library/search?q=xxx
  */
 
 import { useState, useTransition } from 'react';
@@ -23,7 +24,7 @@ export default function LibrarySearch() {
   };
 
   return (
-    <div style={{
+    <div className="library-search" style={{
       display: 'flex',
       gap: '8px',
       padding: '6px',
@@ -36,13 +37,17 @@ export default function LibrarySearch() {
         value={q}
         onChange={e => setQ(e.target.value)}
         onKeyDown={e => e.key === 'Enter' && submit()}
-        placeholder="搜索古籍原文，如：七杀朝斗 / 双禄朝垣 / 化忌"
+        placeholder={UI_T.library.searchPlaceholder}
+        aria-label={UI_T.library.searchPlaceholder}
+        type="search"
+        enterKeyHint="search"
         style={{
           flex: 1,
-          padding: '10px 14px',
+          minWidth: 0,
+          padding: '10px 12px',
           border: 'none',
           outline: 'none',
-          fontSize: '14px',
+          fontSize: '16px',
           color: 'var(--tx-0)',
           background: 'transparent',
         }}
@@ -51,19 +56,21 @@ export default function LibrarySearch() {
         onClick={submit}
         disabled={isPending || !q.trim()}
         style={{
-          padding: '10px 22px',
+          padding: '10px 18px',
+          minHeight: '44px',
+          flexShrink: 0,
           borderRadius: '8px',
           border: 'none',
           background: 'linear-gradient(135deg, #d4a948 0%, #b8922a 100%)',
           color: 'white',
-          fontSize: '13px',
+          fontSize: '14px',
           fontWeight: 600,
-          letterSpacing: '0.15em',
+          letterSpacing: '0.02em',
           cursor: q.trim() ? 'pointer' : 'not-allowed',
           opacity: q.trim() ? 1 : 0.5,
         }}
       >
-        {isPending ? '…' : '搜索'}
+        {isPending ? '…' : UI_T.library.searchBtn}
       </button>
     </div>
   );

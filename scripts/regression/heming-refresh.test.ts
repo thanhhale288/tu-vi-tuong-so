@@ -2,17 +2,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { formToBirthInfo } from '../../lib/ziwei/share';
+import * as sseClient from '../../lib/sse-client';
 import type { BirthInfo } from '../../lib/ziwei/types';
 
 // Exercise the actual request callback across two renders, without a private backend.
 const source = readFileSync(new URL('../../app/heming/page.tsx', import.meta.url), 'utf8');
-const start = source.indexOf('  // 表单是否填齐');
+const start = source.indexOf('  // Kiểm tra biểu mẫu đã điền đủ chưa');
 const end = source.indexOf('  const cardStyle =', start);
 assert.ok(start >= 0 && end > start);
 const body = `export function makeRun(ctx) {
   const {chartA,chartB,formA,formB,generateChart,formToBirthInfo,setFormError,
     setAnalyzing,setAnalysis,setAnalysisError,setChartA,setChartB,fetch,
-    setApiMissing,analysisRef} = ctx;
+    setApiMissing,setInterrupted,analysisRef,assertAiResponse,readAiStream,toAiFailure,AiRequestError} = ctx;
   const useCallback = (fn) => fn;
   ${source.slice(start, end)}
   return runAnalysis;
@@ -33,8 +34,9 @@ const context = () => ({
   generateChart: async (birthInfo: BirthInfo) => ({ birthInfo }),
   setChartA: (value: unknown) => { chartA = value; },
   setChartB: (value: unknown) => { chartB = value; },
+  ...sseClient,
   setFormError: noop, setAnalyzing: noop, setAnalysis: noop, setAnalysisError: noop,
-  setApiMissing: noop, analysisRef: { current: null },
+  setApiMissing: noop, setInterrupted: noop, analysisRef: { current: null },
   fetch: async (_url: string, options: { body: string }) => {
     requests.push(JSON.parse(options.body));
     return { status: 200, ok: true, body: new ReadableStream({ start(controller) { controller.close(); } }) };

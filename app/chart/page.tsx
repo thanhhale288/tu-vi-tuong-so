@@ -18,9 +18,9 @@ export default function ChartPage() {
 
   if (!chart) {
     return (
-      <main style={{ maxWidth: 720, margin: '0 auto', padding: '48px 20px' }}>
-        <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>{t.title}</h1>
-        <p style={{ color: '#888', marginBottom: 32, fontSize: 14, lineHeight: 1.7 }}>
+      <main className="px-4 sm:px-5 py-8 sm:py-12" style={{ maxWidth: 720, margin: '0 auto' }}>
+        <h1 style={{ fontSize: 'clamp(24px, 6vw, 30px)', fontWeight: 700, lineHeight: 1.3, marginBottom: 8, textWrap: 'balance' }}>{t.title}</h1>
+        <p style={{ color: 'var(--tx-2)', marginBottom: 28, fontSize: 15, lineHeight: 1.7, maxWidth: '60ch' }}>
           {t.subtitle}
           <br />
           {t.demoNote}
@@ -31,20 +31,20 @@ export default function ChartPage() {
   }
 
   return (
-    <main style={{ maxWidth: 1280, margin: '0 auto', padding: '24px 16px' }}>
+    <main className="px-3 sm:px-4 py-4 sm:py-6" style={{ maxWidth: 1280, margin: '0 auto' }}>
       <button
         type="button"
         onClick={() => { setChart(null); setSelectedPalace(null); }}
         style={{
-          marginBottom: 16, padding: '6px 14px', cursor: 'pointer',
-          border: '1px solid #ccc', borderRadius: 8, background: 'transparent',
+          marginBottom: 16, padding: '8px 16px', minHeight: 40, cursor: 'pointer', fontSize: 14,
+          border: '1px solid var(--bdr-heavy)', color: 'var(--tx-1)', borderRadius: 8, background: 'transparent',
         }}
       >
         {t.back}
       </button>
 
       <div
-        className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]"
+        className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(280px,440px)]"
         style={{ gap: 20, alignItems: 'start' }}
       >
         <div className="space-y-4">

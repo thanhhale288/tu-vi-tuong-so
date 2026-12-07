@@ -1,35 +1,38 @@
 'use client';
 
 /**
- * 命盘分享卡 — 真正的 12 宫命盘缩略图
+ * Thẻ chia sẻ lá số: ảnh thu nhỏ 12 cung thật
  *
- * 设计：左侧 12 宫缩略命盘 + 右侧关键信息
- * 浏览器原生中文字体，不依赖 SSR
+ * Thiết kế: trái là lá số 12 cung thu nhỏ, phải là thông tin chính
+ * Dùng font hệ thống của trình duyệt, không phụ thuộc SSR
  */
 
 import type { ZiweiChart } from '@/lib/ziwei/types';
+import { UI_T } from '@/lib/i18n/vi-ui-t';
+import { branchShort, starShort } from '@/lib/i18n/vi-stars';
+import { juLabel, palaceShort, SIHUA_VI } from '@/lib/i18n/vi';
 import { SITE_HOST } from '@/lib/site';
 
 const BRANCH_NAMES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
 
-// 紫微斗数 12 宫地支布局（按"地支盘"标准排列，固定）
-// 寅卯辰巳 → 上行
-// 丑    午
-// 子    未
-// 亥戌酉申 → 下行
+// Bố cục 12 cung địa chi của Tử Vi Đẩu Số (theo "địa chi bàn" chuẩn, cố định)
+// Dần Mão Thìn Tỵ → hàng trên
+// Sửu    Ngọ
+// Tý     Mùi
+// Hợi Tuất Dậu Thân → hàng dưới
 const ZHIWEI_LAYOUT: Array<{ branch: number; row: number; col: number }> = [
-  { branch: 2,  row: 0, col: 0 }, // 寅
-  { branch: 3,  row: 0, col: 1 }, // 卯
-  { branch: 4,  row: 0, col: 2 }, // 辰
-  { branch: 5,  row: 0, col: 3 }, // 巳
-  { branch: 1,  row: 1, col: 0 }, // 丑
-  { branch: 6,  row: 1, col: 3 }, // 午
-  { branch: 0,  row: 2, col: 0 }, // 子
-  { branch: 7,  row: 2, col: 3 }, // 未
-  { branch: 11, row: 3, col: 0 }, // 亥
-  { branch: 10, row: 3, col: 1 }, // 戌
-  { branch: 9,  row: 3, col: 2 }, // 酉
-  { branch: 8,  row: 3, col: 3 }, // 申
+  { branch: 2,  row: 0, col: 0 }, // Dần
+  { branch: 3,  row: 0, col: 1 }, // Mão
+  { branch: 4,  row: 0, col: 2 }, // Thìn
+  { branch: 5,  row: 0, col: 3 }, // Tỵ
+  { branch: 1,  row: 1, col: 0 }, // Sửu
+  { branch: 6,  row: 1, col: 3 }, // Ngọ
+  { branch: 0,  row: 2, col: 0 }, // Tý
+  { branch: 7,  row: 2, col: 3 }, // Mùi
+  { branch: 11, row: 3, col: 0 }, // Hợi
+  { branch: 10, row: 3, col: 1 }, // Tuất
+  { branch: 9,  row: 3, col: 2 }, // Dậu
+  { branch: 8,  row: 3, col: 3 }, // Thân
 ];
 
 interface ShareCardProps {
@@ -41,12 +44,12 @@ interface ShareCardProps {
 export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardProps) {
   const mingPalace = chart.palaces.find(p => p.branch === chart.mingGongBranch);
   const mingMajorStars = mingPalace?.stars.filter(s => s.type === 'major').map(s => s.name) ?? [];
-  const mingStarStr = mingMajorStars.length > 0 ? mingMajorStars.join('·') : '空宫';
-  const mingBranchName = BRANCH_NAMES[chart.mingGongBranch] || '';
-  const shenBranchName = BRANCH_NAMES[chart.shenGongBranch] || '';
+  const mingStarStr = mingMajorStars.length > 0 ? mingMajorStars.map(starShort).join('·') : UI_T.shareCard.empty;
+  const mingBranchName = branchShort(chart.mingGongBranch);
+  const shenBranchName = branchShort(chart.shenGongBranch);
   const dx = chart.daXians?.[chart.currentDaXianIndex];
 
-  // 把每个宫位组织成 12 个格子，按布局画
+  // Tổ chức mỗi cung thành 12 ô, vẽ theo bố cục
   const cells = ZHIWEI_LAYOUT.map(slot => {
     const palace = chart.palaces.find(p => p.branch === slot.branch);
     const majors = palace?.stars.filter(s => s.type === 'major') ?? [];
@@ -55,14 +58,14 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
     return { ...slot, palace, majors, isMing, isShen };
   });
 
-  // 卡片尺寸：680x420（适合微信缩略 + 朋友圈）
+  // Kích thước thẻ: 680x420 (vừa ảnh xem trước khi chia sẻ lên mạng xã hội)
   return (
     <div id="share-card" style={{
       width: '680px',
       height: '420px',
       background: 'linear-gradient(135deg, #fef9eb 0%, #f7e8c4 60%, #efd8a0 100%)',
       padding: '20px 28px',
-      fontFamily: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Microsoft JhengHei", sans-serif',
+      fontFamily: 'var(--font), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Microsoft JhengHei", sans-serif',
       position: 'relative',
       boxSizing: 'border-box',
       borderRadius: '14px',
@@ -70,7 +73,7 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
       display: 'flex',
       flexDirection: 'column',
     }}>
-      {/* 装饰光晕 */}
+      {/* Quầng sáng trang trí */}
       <div style={{
         position: 'absolute', top: '-60px', left: '-60px',
         width: '180px', height: '180px', borderRadius: '50%',
@@ -82,7 +85,7 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
         background: 'radial-gradient(circle, rgba(196,90,45,0.12) 0%, transparent 70%)',
       }} />
 
-      {/* 顶部 */}
+      {/* Đầu thẻ */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{
@@ -90,17 +93,17 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
             background: 'linear-gradient(135deg, #d4a948 0%, #b8922a 100%)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: 'white', fontSize: '15px', fontWeight: 700,
-          }}>紫</div>
+          }}>Tử</div>
           <div>
-            <div style={{ fontSize: '15px', color: '#3d2f10', fontWeight: 600, letterSpacing: '0.12em', lineHeight: 1.2 }}>紫微命盘</div>
-            <div style={{ fontSize: '12px', color: '#a89b7c', letterSpacing: '0.18em', marginTop: '2px' }}>倪海厦正宗 · ZI WEI</div>
+            <div style={{ fontSize: '15px', color: '#3d2f10', fontWeight: 600, letterSpacing: '0.12em', lineHeight: 1.2 }}>{UI_T.shareCard.title}</div>
+            <div style={{ fontSize: '12px', color: '#a89b7c', letterSpacing: '0.18em', marginTop: '2px' }}>{UI_T.shareCard.brandLine}</div>
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
           <div style={{ fontSize: '12px', color: '#6b5d3f', letterSpacing: '0.05em' }}>
-            {birth.year}年{birth.month}月{birth.day}日 · {birth.hour.padStart(2,'0')}:{birth.minute.padStart(2,'0')}
+            {UI_T.shareCard.dateLine(birth.year, birth.month, birth.day, birth.hour.padStart(2,'0'), birth.minute.padStart(2,'0'))}
             <span style={{ margin: '0 4px', color: '#b8922a' }}>·</span>
-            {birth.gender === 'male' ? '男命' : '女命'}
+            {birth.gender === 'male' ? UI_T.shareCard.male : UI_T.shareCard.female}
             {birth.city && <><span style={{ margin: '0 4px', color: '#b8922a' }}>·</span>{birth.city}</>}
           </div>
           <div style={{ fontSize: '11px', color: '#b8922a', letterSpacing: '0.08em', marginTop: '2px' }}>
@@ -109,9 +112,9 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
         </div>
       </div>
 
-      {/* 主体：左 12 宫格子 + 右关键信息 */}
+      {/* Thân thẻ: trái lưới 12 cung + phải thông tin chính */}
       <div style={{ display: 'flex', gap: '16px', flex: 1, position: 'relative', zIndex: 1, minHeight: 0 }}>
-        {/* 左：12 宫缩略命盘 */}
+        {/* Trái: lá số 12 cung thu nhỏ */}
         <div style={{
           width: '300px',
           height: '288px',
@@ -126,7 +129,7 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
           position: 'relative',
         }}>
           {cells.map((cell, i) => {
-            // 中央 4 个格子（row 1-2, col 1-2）合并为中心说明区
+            // 4 ô trung tâm (row 1-2, col 1-2) gộp thành vùng giải thích ở giữa
             if ((cell.row === 1 || cell.row === 2) && (cell.col === 1 || cell.col === 2)) return null;
             return (
               <div key={i} style={{
@@ -143,7 +146,7 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
                 position: 'relative',
                 overflow: 'hidden',
               }}>
-                {/* 宫名 + 地支 */}
+                {/* Tên cung + địa chi */}
                 <div style={{
                   fontSize: '11px',
                   color: cell.isMing ? '#8b6a14' : '#a89b7c',
@@ -153,12 +156,12 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
                   alignItems: 'center',
                 }}>
                   <span style={{ fontWeight: cell.isMing ? 700 : 400 }}>
-                    {cell.palace?.name || ''}
-                    {cell.isShen ? '·身' : ''}
+                    {cell.palace ? palaceShort(cell.palace.name) : ''}
+                    {cell.isShen ? UI_T.shareCard.shen : ''}
                   </span>
-                  <span style={{ fontSize: '11px', opacity: 0.7 }}>{BRANCH_NAMES[cell.branch]}</span>
+                  <span style={{ fontSize: '11px', opacity: 0.7 }}>{branchShort(cell.branch)}</span>
                 </div>
-                {/* 主星 */}
+                {/* Chính tinh */}
                 <div style={{
                   marginTop: '2px',
                   display: 'flex',
@@ -175,17 +178,17 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
                       letterSpacing: '0.02em',
                       lineHeight: 1.1,
                     }}>
-                      {s.name}{s.siHua ? <span style={{ fontSize: '11px', color: '#c45a2d', marginLeft: '1px' }}>{s.siHua}</span> : ''}
+                      {starShort(s.name)}{s.siHua ? <span style={{ fontSize: '11px', color: '#c45a2d', marginLeft: '1px' }}>{SIHUA_VI[s.siHua] ?? s.siHua}</span> : ''}
                     </div>
                   )) : (
-                    <div style={{ fontSize: '12px', color: '#a89b7c', fontStyle: 'italic' }}>空宫</div>
+                    <div style={{ fontSize: '12px', color: '#a89b7c', fontStyle: 'italic' }}>{UI_T.shareCard.empty}</div>
                   )}
                 </div>
               </div>
             );
           })}
 
-          {/* 中央说明区（占据 4 个格子）*/}
+          {/* Vùng giải thích trung tâm (chiếm 4 ô) */}
           <div style={{
             gridRow: '2 / 4',
             gridColumn: '2 / 4',
@@ -198,18 +201,18 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
             borderRadius: '4px',
           }}>
             <div style={{ fontSize: '11px', color: '#a89b7c', letterSpacing: '0.2em', marginBottom: '4px' }}>ZI WEI</div>
-            <div style={{ fontSize: '14px', color: '#3d2f10', fontWeight: 600, letterSpacing: '0.1em' }}>紫微斗数</div>
-            <div style={{ fontSize: '12px', color: '#6b5d3f', marginTop: '6px' }}>命宫 · {mingBranchName}</div>
-            <div style={{ fontSize: '12px', color: '#6b5d3f' }}>身宫 · {shenBranchName}</div>
-            <div style={{ fontSize: '12px', color: '#6b5d3f', marginTop: '4px', fontWeight: 600 }}>{chart.wuxingJuName}</div>
+            <div style={{ fontSize: '14px', color: '#3d2f10', fontWeight: 600, letterSpacing: '0.1em' }}>{UI_T.shareCard.ziwei}</div>
+            <div style={{ fontSize: '12px', color: '#6b5d3f', marginTop: '6px' }}>{UI_T.shareCard.ming} · {mingBranchName}</div>
+            <div style={{ fontSize: '12px', color: '#6b5d3f' }}>{UI_T.shareCard.shenGong} · {shenBranchName}</div>
+            <div style={{ fontSize: '12px', color: '#6b5d3f', marginTop: '4px', fontWeight: 600 }}>{juLabel(chart.wuxingJuName)}</div>
           </div>
         </div>
 
-        {/* 右：关键信息 */}
+        {/* Phải: thông tin chính */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          {/* 命宫主星 */}
+          {/* Chính tinh Mệnh cung */}
           <div>
-            <div style={{ fontSize: '12px', color: '#a89b7c', letterSpacing: '0.25em', marginBottom: '2px' }}>命 宫 · {mingBranchName}</div>
+            <div style={{ fontSize: '12px', color: '#a89b7c', letterSpacing: '0.25em', marginBottom: '2px' }}>{UI_T.shareCard.ming} · {mingBranchName}</div>
             <div style={{
               fontSize: '52px',
               fontWeight: 800,
@@ -219,7 +222,7 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
               marginBottom: '12px',
             }}>{mingStarStr}</div>
 
-            {/* 高亮 */}
+            {/* Điểm nhấn */}
             {highlight && (
               <div style={{
                 fontSize: '12px',
@@ -235,7 +238,7 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
             )}
           </div>
 
-          {/* 当前大限 + slogan */}
+          {/* {UI_T.shareCard.currentDaxian} + slogan */}
           <div>
             {dx && (
               <div style={{
@@ -244,8 +247,8 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
                 marginBottom: '10px',
                 letterSpacing: '0.05em',
               }}>
-                <span style={{ color: '#a89b7c' }}>当前大限 </span>
-                <span style={{ fontWeight: 600 }}>{dx.startAge}–{dx.endAge} 岁 · {dx.palaceName}</span>
+                <span style={{ color: '#a89b7c' }}>{UI_T.shareCard.currentDaxian} </span>
+                <span style={{ fontWeight: 600 }}>{dx.startAge}–{dx.endAge} {UI_T.shareCard.age} · {palaceShort(dx.palaceName)}</span>
               </div>
             )}
             <div style={{
@@ -255,13 +258,13 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
               borderRadius: '6px',
             }}>
               <div style={{ fontSize: '11px', color: '#3d2f10', fontWeight: 600, letterSpacing: '0.08em', lineHeight: 1.4 }}>
-                紫微为门 · 天地人为路
+                {UI_T.shareCard.slogan1}
               </div>
               <div style={{ fontSize: '12px', color: '#8b6a14', fontWeight: 600, letterSpacing: '0.08em', lineHeight: 1.4, marginTop: '2px' }}>
-                倪海厦为师 · AI 答疑伴学
+                {UI_T.shareCard.slogan2}
               </div>
               <div style={{ fontSize: '11px', color: '#a89b7c', letterSpacing: '0.15em', marginTop: '4px' }}>
-                扫码起你的命盘 →
+                {UI_T.shareCard.cta}
               </div>
             </div>
           </div>
@@ -271,7 +274,7 @@ export default function ShareCardCanvas({ chart, birth, highlight }: ShareCardPr
   );
 }
 
-/** 截图工具：把上面的 div 转成 PNG dataURL */
+/** Công cụ chụp: chuyển div phía trên thành PNG dataURL */
 export async function captureShareCard(): Promise<string | null> {
   try {
     const html2canvas = (await import('html2canvas')).default;

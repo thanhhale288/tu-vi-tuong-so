@@ -1,14 +1,20 @@
 'use client';
+
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ZiweiChart, Palace } from '@/lib/ziwei/types';
 import type { TimeView } from './TimeNav';
-import { VI } from '@/lib/i18n/vi';
+import { VI, palaceShort, starShort, siHuaLabel } from '@/lib/i18n/vi';
+import { UX_AI } from '@/lib/i18n/vi-ux-ai';
+import { assertAiResponse, readAiStream, toAiFailure, aiFailureMessage, AiRequestError, type AiFailure } from '@/lib/sse-client';
+import AiMarkdown from './AiMarkdown';
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
-  hidden?: boolean; // don't show user bubble for auto/topic messages
+  hidden?: boolean;       // không hiện bong bóng người dùng cho tin tự sinh / chọn chủ đề
+  interrupted?: boolean;  // luồng bị đứt giữa chừng: hiện ghi chú ở cuối câu trả lời
+  failure?: AiFailure;    // tin báo lỗi (không gửi lại cho API)
 }
 
 interface SelectedSiHua {
@@ -33,154 +39,82 @@ const TOPICS = [
 ] as const;
 
 const TOPIC_PROMPTS: Record<string, string> = {
-  overview: `请生成命格总览，按以下结构输出：
+  overview: `Hãy lập bản tổng quan mệnh cách dựa trên lá số. Trình bày đúng theo các đề mục sau, giữ nguyên tiêu đề:
 
-**【命格定性】**
-用一句话概括这个命盘的核心格局与命主气质。
+**【Định tính mệnh cách】**
+Một câu khái quát cục diện và khí chất mệnh chủ.
 
-**【主星解读】**
-命宫主星的核心特质，引用倪海厦原话或观点。
+**【Chủ tinh Mệnh cung】**
+Đặc chất chủ tinh Mệnh, dẫn lời Nghê Hải Hạ khi phù hợp.
 
-**【三方四正】**
-财、官、迁三宫的联动分析及整体格局。
+**【Tam phương tứ chính】**
+Liên động Tài · Quan · Thiên di và cục diện tổng thể.
 
-**【当前大限】**
-当下大限运势方向与最值得关注的事项。
+**【Đại hạn hiện tại】**
+Hướng vận đại hạn và việc đáng chú ý nhất.
 
-**【优势与注意】**
-命盘天赋优势，以及需要注意的风险或功课。`,
+**【Ưu thế và lưu ý】**
+Thiên phú cùng rủi ro/công án cần giữ.`,
 
-  love: `请深度分析感情婚姻运，按以下结构输出：
+  love: `Hãy phân tích sâu về tình cảm và hôn nhân. Trình bày đúng theo các đề mục sau, giữ nguyên tiêu đề:
 
-**【感情格局】**
-一句话定性感情命格。
+**【Cục diện tình cảm】**
+**【Phân tích Phu thê cung】**
+**【Liên động tam phương】**
+**【Vận tình cảm đại hạn hiện tại】**
+**【Gợi ý thực tế】**`,
 
-**【夫妻宫分析】**
-夫妻宫主星、四化，以及倪海厦体系的具体解读。
+  career: `Hãy phân tích sâu về sự nghiệp. Trình bày đúng theo các đề mục sau, giữ nguyên tiêu đề:
 
-**【三方联动】**
-相关宫位对感情的影响。
+**【Cục diện sự nghiệp】**
+**【Phân tích Quan lộc cung】**
+**【Liên động Tài bạch】**
+**【Vận sự nghiệp đại hạn hiện tại】**
+**【Gợi ý thực tế】**`,
 
-**【当前大限感情运】**
-当下10年感情走向与关键节点。
+  wealth: `Hãy phân tích sâu về tài vận. Trình bày đúng theo các đề mục sau, giữ nguyên tiêu đề:
 
-**【实际建议】**
-具体可行的感情建议。`,
+**【Cục diện tài vận】**
+**【Phân tích Tài bạch cung】**
+**【Điền trạch（tài khố）】**
+**【Tài vận đại hạn hiện tại】**
+**【Gợi ý quản lý tài chính】**`,
 
-  career: `请深度分析事业运，按以下结构输出：
+  health: `Hãy phân tích xu hướng sức khỏe (chỉ mang tính tham khảo, không chẩn đoán bệnh). Trình bày đúng theo các đề mục sau, giữ nguyên tiêu đề:
 
-**【事业格局】**
-一句话定性事业命格，宜任职或宜创业。
+**【Chủ tinh Tật ách cung】**
+**【Rủi ro chính】**
+**【Xu hướng sức khỏe đại hạn】**
+**【Gợi ý phòng ngừa】**`,
 
-**【官禄宫分析】**
-官禄宫主星、四化，以及倪师对这种配置的判断。
+  personality: `Hãy phân tích sâu về tính cách. Trình bày đúng theo các đề mục sau, giữ nguyên tiêu đề:
 
-**【财帛宫联动】**
-财运与事业的关系，财路来源分析。
-
-**【当前大限事业运】**
-当下10年事业走向。
-
-**【实际建议】**
-适合的方向、行业与策略。`,
-
-  wealth: `请深度分析财运，按以下结构输出：
-
-**【财运格局】**
-一句话定性财运模式，是主动财还是被动财。
-
-**【财帛宫分析】**
-财帛宫主星、四化，财富来源与流动模式。
-
-**【田宅宫（财库）】**
-积蓄能力与不动产运势分析。
-
-**【当前大限财运】**
-当下财运走向与注意事项。
-
-**【理财建议】**
-具体的财务建议。`,
-
-  health: `请分析健康运势，按以下结构输出：
-
-**【疾厄宫主星】**
-疾厄宫星曜与健康含义。
-
-**【主要风险】**
-结合倪海厦子午流注理论，分析主要健康隐患与需关注的部位。
-
-**【大限健康走势】**
-当下健康趋势与关键时间段。
-
-**【预防建议】**
-具体注意事项与养生方向。`,
-
-  personality: `请深度解析性格特质，按以下结构输出：
-
-**【命宫主星性格】**
-命宫主星的核心性格特质，引用倪师原话。
-
-**【三方性格综合】**
-财、官、迁三宫对性格的影响，全貌描绘。
-
-**【人际关系模式】**
-与他人互动方式、待人处世风格。
-
-**【优势与人生课题】**
-天赋优势，以及需要面对的人生功课。`,
+**【Tính cách chủ tinh Mệnh】**
+**【Tổng hợp tính cách tam phương】**
+**【Mẫu tương tác nhân tế】**
+**【Ưu thế và công án đời người】**`,
 };
 
 const PALACE_ROLES: Record<string, string> = {
-  '命宫':   '自我、性格、先天格局',
-  '兄弟宫': '兄弟关系、合伙人',
-  '夫妻宫': '感情关系、婚姻状态',
-  '子女宫': '子女缘分、下属关系',
-  '财帛宫': '财运来源、收入方式',
-  '疾厄宫': '身体健康、意外',
-  '迁移宫': '外出机遇、人际格局',
-  '交友宫': '朋友圈、贵人、小人',
-  '官禄宫': '事业成就、社会地位',
-  '田宅宫': '不动产、家庭环境',
-  '福德宫': '精神享受、内心福分',
-  '父母宫': '父母关系、文书契约',
+  '命宫':   'bản ngã, tính cách, cục diện tiên thiên',
+  '兄弟宫': 'huynh đệ, cộng sự',
+  '夫妻宫': 'tình cảm, hôn nhân',
+  '子女宫': 'duyên tử nữ, cấp dưới',
+  '财帛宫': 'nguồn tài, cách kiếm tiền',
+  '疾厄宫': 'sức khỏe, tai nạn',
+  '迁移宫': 'cơ hội bên ngoài, nhân tế',
+  '交友宫': 'bạn bè, quý nhân, tiểu nhân',
+  '官禄宫': 'sự nghiệp, địa vị xã hội',
+  '田宅宫': 'bất động sản, môi trường gia đình',
+  '福德宫': 'hưởng thụ tinh thần, phúc nội tâm',
+  '父母宫': 'quan hệ phụ mẫu, văn thư khế ước',
 };
 
-/** Render AI markdown: **【Title】** → gold header, **bold** → strong */
-function AiContent({ text, streaming }: { text: string; streaming?: boolean }) {
-  const lines = text.split('\n');
-  return (
-    <div className="space-y-1">
-      {lines.map((line, i) => {
-        const sectionMatch = line.match(/^\*\*【(.+?)】\*\*$/);
-        if (sectionMatch) {
-          return (
-            <div key={i} className="pt-3 pb-0.5 first:pt-0">
-              <span className="text-[13px] font-semibold tracking-wide leading-snug" style={{ color: 'var(--t-gold)' }}>
-                【{sectionMatch[1]}】
-              </span>
-            </div>
-          );
-        }
-        if (line.trim() === '') return <div key={i} className="h-1" />;
-        const parts = line.split(/\*\*(.+?)\*\*/);
-        return (
-          <div key={i} className="text-[14px] leading-[1.7]" style={{ color: 'var(--t-text2)' }}>
-            {parts.map((part, j) =>
-              j % 2 === 0
-                ? part
-                : <strong key={j} className="font-medium" style={{ color: 'var(--t-text)' }}>{part}</strong>
-            )}
-          </div>
-        );
-      })}
-      {streaming && (
-        <span
-          className="inline-block w-1.5 h-3 ml-0.5 animate-pulse rounded-sm align-middle"
-          style={{ background: 'var(--t-gold)', opacity: 0.6 }}
-        />
-      )}
-    </div>
-  );
+/** Danh sách gửi lên API: bỏ tin báo lỗi và tin người dùng đã bị lỗi. */
+function toApiMessages(list: Message[]) {
+  return list
+    .filter((m, i) => !m.failure && !(m.role === 'user' && list[i + 1]?.failure))
+    .map(m => ({ role: m.role, content: m.content }));
 }
 
 export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: InsightPanelProps) {
@@ -188,132 +122,119 @@ export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: I
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeTopic, setActiveTopic] = useState<string>('overview');
-  const messagesRef = useRef<Message[]>([]); // always-current copy for closures
+  const messagesRef = useRef<Message[]>([]); // bản luôn mới nhất cho các closure
   const loadingRef = useRef(false);
   const autoLoaded = useRef(false);
   const lastPalaceBranch = useRef<number | undefined>(undefined);
   const lastSiHuaKey = useRef<string | undefined>(undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const stickToBottom = useRef(true); // chỉ tự cuộn xuống khi người dùng đang ở gần cuối
 
-  // Keep refs in sync
+  // Đồng bộ ref
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { loadingRef.current = loading; }, [loading]);
 
-  // Auto-scroll
+  // Tự cuộn xuống cuối (trừ khi người dùng đã cuộn lên đọc)
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
+    const el = scrollRef.current;
+    if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
+  }, [messages, loading]);
 
-  // Auto-generate 命格总览 on mount
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (el) stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+  };
+
+  // Tự sinh phần tổng quan khi mở panel
   useEffect(() => {
     if (autoLoaded.current) return;
     autoLoaded.current = true;
     sendMessage(TOPIC_PROMPTS.overview, true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Inject palace analysis when palace selected
+  // Chèn phân tích cung khi chọn một cung
   useEffect(() => {
     if (!selectedPalace || selectedPalace.branch === lastPalaceBranch.current) return;
     lastPalaceBranch.current = selectedPalace.branch;
 
     const majorStars = selectedPalace.stars.filter(s => s.type === 'major');
     const starDesc = majorStars.length > 0
-      ? majorStars.map(s => `${s.name}${s.siHua ? '化' + s.siHua : ''}`).join('、')
-      : '空宫（借对宫）';
+      ? majorStars.map(s => `${starShort(s.name)}${s.siHua ? ' hóa ' + siHuaLabel(s.siHua) : ''}`).join(', ')
+      : 'Cung không (mượn đối cung)';
     const role = PALACE_ROLES[selectedPalace.name] ?? '';
+    const palaceVi = palaceShort(selectedPalace.name);
 
-    const prompt = `请重点分析【${selectedPalace.name}】（主管：${role}），该宫主星为${starDesc}，按以下结构输出：
+    const prompt = `Hãy phân tích trọng tâm cung ${palaceVi} (chủ về: ${role}); chính tinh của cung này là: ${starDesc}. Trình bày đúng theo các đề mục sau, giữ nguyên tiêu đề:
 
-**【宫位定性】**
-${selectedPalace.name}在命盘中的意义，以及这种星曜配置的整体判断。
-
-**【主星解读】**
-主星在此宫的倪海厦体系解读，引用具体观点。
-
-**【三方四正联动】**
-三方四正宫位对此宫的影响。
-
-**【实际建议】**
-基于此宫的具体建议。`;
+**【Định tính cung ${palaceVi}】**
+**【Chủ tinh】**
+**【Liên động tam phương tứ chính】**
+**【Gợi ý thực tế】**`;
 
     sendMessage(prompt, true);
   }, [selectedPalace]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 注入四化飞化分析
+  // Phân tích phi hóa tứ hóa
   useEffect(() => {
     if (!selectedSiHua) return;
     const key = `${selectedSiHua.starName}-${selectedSiHua.siHua}-${selectedSiHua.view}`;
     if (key === lastSiHuaKey.current) return;
     lastSiHuaKey.current = key;
 
-    // 找出该星所在宫位
     const palaceOfStar = chart.palaces.find(p =>
       p.stars.some(s => s.name === selectedSiHua.starName)
     );
-    const palaceName = palaceOfStar?.name ?? '未知宫位';
-    const viewLabel = selectedSiHua.view === 'daxian' ? '大限' : '流年';
+    const palaceName = palaceOfStar?.name;
+    const viewLabel = selectedSiHua.view === 'daxian' ? 'Đại hạn' : 'Lưu niên';
+    const starVi = starShort(selectedSiHua.starName);
+    const shVi = siHuaLabel(selectedSiHua.siHua);
+    const palaceVi = palaceName ? palaceShort(palaceName) : 'chưa xác định';
 
-    const prompt = `请分析【${viewLabel}${selectedSiHua.starName}化${selectedSiHua.siHua}】的飞化影响，按以下结构输出：
+    const prompt = `Hãy phân tích ảnh hưởng phi hóa của ${starVi} hóa ${shVi} (${viewLabel}). Trình bày đúng theo các đề mục sau, giữ nguyên tiêu đề:
 
-**【化${selectedSiHua.siHua}基本含义】**
-化${selectedSiHua.siHua}在倪海厦体系中的核心含义，以及${selectedSiHua.starName}化${selectedSiHua.siHua}的特殊含义。
-
-**【落宫影响】**
-${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，该宫主管的领域受到何种影响，倪师如何解读。
-
-**【三方四正飞化路径】**
-化${selectedSiHua.siHua}入${palaceName}后，对其三方四正（对宫、两个三合宫）的联动影响。
-
-**【当前运势影响】**
-在${viewLabel}时间维度下，此化${selectedSiHua.siHua}对命主近期运势的具体影响。
-
-**【实际建议】**
-基于此四化的具体可操作建议。`;
+**【${starVi} hóa ${shVi} — ý nghĩa】**
+**【Ảnh hưởng cung ${palaceVi}】**
+**【Đường bay tam phương tứ chính】**
+**【Ảnh hưởng vận ${viewLabel}】**
+**【Gợi ý thực tế】**`;
 
     sendMessage(prompt, true);
   }, [selectedSiHua]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const streamResponse = async (apiMessages: { role: 'user' | 'assistant'; content: string }[]) => {
+    let placeholderAdded = false;
+    const patchLast = (patch: Partial<Message>) => setMessages(prev => {
+      const updated = [...prev];
+      updated[updated.length - 1] = { ...updated[updated.length - 1], ...patch };
+      return updated;
+    });
     try {
       const res = await fetch('/api/interpret', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chart, messages: apiMessages }),
       });
-      if (res.status === 404) throw new Error('api-missing');
-      if (!res.ok) throw new Error('request-failed');
-      if (!res.body) throw new Error('no-stream');
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let assistantText = '';
+      const body = await assertAiResponse(res);
 
       setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+      placeholderAdded = true;
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        const chunk = decoder.decode(value, { stream: true });
-        for (const line of chunk.split('\n')) {
-          if (!line.startsWith('data: ')) continue;
-          const data = line.slice(6);
-          if (data === '[DONE]') break;
-          try {
-            const delta = JSON.parse(data).delta?.text ?? '';
-            assistantText += delta;
-            setMessages(prev => {
-              const updated = [...prev];
-              updated[updated.length - 1] = { role: 'assistant', content: assistantText };
-              return updated;
-            });
-          } catch { /* skip */ }
-        }
-      }
+      const { text, interrupted } = await readAiStream(body, {
+        onText: full => patchLast({ content: full }),
+        onInterrupted: () => patchLast({ interrupted: true }),
+      });
+      if (!text && !interrupted) throw new AiRequestError({ kind: 'generic' });
     } catch (e) {
-      const missing = e instanceof Error && e.message === 'api-missing';
-      setMessages(prev => [...prev, { role: 'assistant', content: missing ? VI.insight.apiMissing : VI.insight.failed }]);
+      const failure = toAiFailure(e);
+      const hadPlaceholder = placeholderAdded;
+      setMessages(prev => {
+        const last = prev[prev.length - 1];
+        const errorMsg: Message = { role: 'assistant', content: '', failure };
+        if (hadPlaceholder && last?.role === 'assistant' && !last.content) return [...prev.slice(0, -1), errorMsg];
+        // Đứt giữa chừng khi đã có chữ: giữ phần đã nhận, thêm ghi chú gián đoạn
+        if (hadPlaceholder && last?.role === 'assistant') return [...prev.slice(0, -1), { ...last, interrupted: true }];
+        return [...prev, errorMsg];
+      });
     } finally {
       setLoading(false);
       loadingRef.current = false;
@@ -324,17 +245,27 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
     if (!text.trim() || loadingRef.current) return;
     loadingRef.current = true;
     setLoading(true);
+    stickToBottom.current = true;
 
     const userMsg: Message = { role: 'user', content: text, hidden };
-    // Capture current messages synchronously via ref (avoids stale closure)
-    const apiMessages = [...messagesRef.current, userMsg].map(m => ({
-      role: m.role,
-      content: m.content,
-    }));
+    const apiMessages = toApiMessages([...messagesRef.current, userMsg]);
 
     setMessages(prev => [...prev, userMsg]);
     setInput('');
     streamResponse(apiMessages);
+  };
+
+  // Thử lại: bỏ tin báo lỗi cùng tin người dùng đã gây lỗi rồi gửi lại
+  const retryLast = () => {
+    if (loadingRef.current) return;
+    const list = messagesRef.current;
+    const last = list[list.length - 1];
+    const prevUser = list[list.length - 2];
+    if (!last?.failure || prevUser?.role !== 'user') return;
+    const rest = list.slice(0, -2);
+    messagesRef.current = rest;
+    setMessages(rest);
+    sendMessage(prevUser.content, prevUser.hidden);
   };
 
   const handleTopicClick = (topicKey: string) => {
@@ -347,24 +278,34 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
     sendMessage(input);
   };
 
-  return (
-    <div className="flex flex-col h-[min(44rem,80dvh)] min-h-0 min-w-0 rounded-xl overflow-hidden card-glass">
+  const lastMsg = messages[messages.length - 1];
+  const waitingFirstChunk = loading && (!lastMsg || lastMsg.role === 'user');
+  const hasAssistant = messages.some(m => m.role === 'assistant');
 
-      {/* ── Topic buttons ── */}
-      <div className="flex-shrink-0 px-2 pt-2.5 pb-2" style={{ borderBottom: '1px solid var(--t-border)' }}>
-        <div className="grid grid-cols-6 gap-1">
+  return (
+    <div className="flex flex-col h-[min(52rem,calc(100dvh-6rem))] max-lg:min-h-[70dvh] min-h-0 min-w-0 rounded-xl overflow-hidden card-glass">
+
+      {/* ── Chủ đề luận giải ── */}
+      <div className="flex-shrink-0 px-3 pt-3 pb-2.5" style={{ borderBottom: '1px solid var(--t-border)' }}>
+        <div
+          role="group"
+          aria-label={UX_AI.insight.topicsLabel}
+          className="grid grid-cols-3 md:max-lg:grid-cols-6 gap-1.5"
+        >
           {TOPICS.map(t => {
             const isActive = activeTopic === t.key;
             return (
               <button
                 key={t.key}
+                type="button"
                 onClick={() => handleTopicClick(t.key)}
                 disabled={loading}
-                className="py-2 text-[12px] font-medium rounded-lg transition-all duration-150 disabled:opacity-40"
+                aria-pressed={isActive}
+                className={`ai-focus min-h-[40px] px-1.5 py-1.5 text-[13px] leading-tight font-medium rounded-lg transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed`}
                 style={{
                   background: isActive ? 'rgba(212,168,67,0.12)' : 'transparent',
-                  border: `1px solid ${isActive ? 'rgba(212,168,67,0.3)' : 'var(--t-border)'}`,
-                  color: isActive ? 'var(--t-gold)' : 'var(--t-faint)',
+                  border: `1px solid ${isActive ? 'rgba(212,168,67,0.35)' : 'var(--t-border)'}`,
+                  color: isActive ? 'var(--ac-dim)' : 'var(--t-text2)',
                 }}
               >
                 {t.label}
@@ -374,17 +315,16 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
         </div>
       </div>
 
-      {/* ── Messages ── */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 min-h-0">
-
-        {/* Loading state before first message */}
-        {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center">
-            <div className="text-4xl mb-3" style={{ color: 'var(--t-gold)', opacity: 0.1 }}>✦</div>
-            <p className="text-[12px] animate-pulse" style={{ color: 'var(--t-faint)' }}>{VI.insight.generating}</p>
-          </div>
-        )}
-
+      {/* ── Tin nhắn ── */}
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        role="log"
+        aria-live="polite"
+        aria-busy={loading}
+        aria-label={UX_AI.insight.answersLabel}
+        className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 space-y-3 sm:space-y-4 min-h-0"
+      >
         <AnimatePresence initial={false}>
           {messages.map((msg, i) => {
             if (msg.role === 'user' && msg.hidden) return null;
@@ -398,11 +338,11 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
                   className="flex justify-end"
                 >
                   <div
-                    className="max-w-[85%] rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed"
+                    className="max-w-[88%] min-w-0 rounded-xl px-3.5 py-2.5 text-[15px] leading-[1.7] whitespace-pre-wrap [overflow-wrap:anywhere]"
                     style={{
                       background: 'rgba(212,168,67,0.08)',
                       border: '1px solid rgba(212,168,67,0.18)',
-                      color: 'var(--t-gold)',
+                      color: 'var(--ac-dim)',
                     }}
                   >
                     {msg.content}
@@ -411,7 +351,25 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
               );
             }
 
-            // Assistant message
+            if (msg.failure) {
+              const canRetry = msg.failure.kind === 'generic' && i === messages.length - 1;
+              return (
+                <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+                  <div role="alert" className="ai-error">
+                    <span aria-hidden="true" style={{ color: 'var(--ac)' }}>⚠</span>
+                    <span className="ai-error-text">
+                      {aiFailureMessage(msg.failure, { apiMissing: VI.insight.apiMissing, generic: VI.insight.failed })}
+                    </span>
+                    {canRetry && (
+                      <button type="button" onClick={retryLast} disabled={loading} className="ai-retry ai-focus">
+                        {UX_AI.errors.retry}
+                      </button>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            }
+
             const isLastMsg = i === messages.length - 1;
             return (
               <motion.div
@@ -420,30 +378,66 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
                 animate={{ opacity: 1, y: 0 }}
               >
                 <div
-                  className="text-[12px] tracking-widest mb-2 flex items-center gap-1.5"
-                  style={{ color: 'var(--t-faint)' }}
+                  className="rounded-xl px-3.5 py-3 min-w-0"
+                  style={{
+                    background: 'var(--t-card)',
+                    border: '1px solid var(--t-border)',
+                  }}
                 >
-                  <span style={{ color: 'var(--t-gold)', opacity: 0.4 }}>✦</span>
-                  {VI.insight.title}
+                  <div
+                    className="text-[12px] tracking-widest mb-2.5 flex items-center gap-1.5"
+                    style={{ color: 'var(--t-faint)' }}
+                  >
+                    <span aria-hidden="true" style={{ color: 'var(--t-gold)', opacity: 0.5 }}>✦</span>
+                    {VI.insight.title}
+                    {loading && isLastMsg && (
+                      <span className="ml-auto inline-flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--ac-dim)' }}>
+                        <span className="ai-spinner" aria-hidden="true" />
+                        {VI.insight.typing}
+                      </span>
+                    )}
+                  </div>
+                  <AiMarkdown text={msg.content} streaming={loading && isLastMsg} />
+                  {msg.interrupted && <p role="status" className="ai-note">{UX_AI.interrupted}</p>}
                 </div>
-                <AiContent text={msg.content} streaming={loading && isLastMsg} />
               </motion.div>
             );
           })}
         </AnimatePresence>
+
+        {(waitingFirstChunk || (messages.length === 0 && !loading)) && (
+          <div
+            role="status"
+            className="flex items-center justify-center gap-2.5 py-6 text-[14px]"
+            style={{ color: 'var(--t-faint)' }}
+          >
+            <span className="ai-spinner" aria-hidden="true" />
+            {hasAssistant ? VI.insight.composing : VI.insight.generating}
+          </div>
+        )}
       </div>
 
-      {/* ── Input ── */}
-      <div className="flex-shrink-0 px-3 pb-3 pt-2" style={{ borderTop: '1px solid var(--t-border)' }}>
-        <div className="flex gap-2">
+      {/* ── Ô nhập ── */}
+      <form
+        onSubmit={e => { e.preventDefault(); handleSend(); }}
+        className="flex-shrink-0 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        style={{ borderTop: '1px solid var(--t-border)' }}
+      >
+        <div className="flex gap-2 items-stretch">
           <input
             type="text"
             value={input}
             onChange={e => setInput(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSend()}
+            onFocus={e => {
+              const el = e.currentTarget;
+              setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 300); // tránh bị bàn phím ảo che
+            }}
             placeholder={VI.insight.placeholder}
+            aria-label={UX_AI.insight.inputLabel}
+            enterKeyHint="send"
+            autoComplete="off"
             disabled={loading}
-            className="flex-1 rounded-lg px-3 py-2.5 text-[13px] focus:outline-none transition-colors"
+            className="ai-input min-w-0 flex-1 min-h-[44px] rounded-lg px-3.5 py-2.5 text-[16px] leading-snug transition-colors disabled:opacity-60"
             style={{
               background: 'var(--t-card)',
               border: '1px solid var(--t-border)',
@@ -451,19 +445,20 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
             }}
           />
           <button
-            onClick={handleSend}
+            type="submit"
             disabled={loading || !input.trim()}
-            className="px-3 py-2 rounded-lg text-[13px] font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            className="ai-focus inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[76px] px-4 rounded-lg text-[14px] font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
             style={{
               background: 'rgba(212,168,67,0.15)',
-              border: '1px solid rgba(212,168,67,0.25)',
-              color: 'var(--t-gold)',
+              border: '1px solid rgba(212,168,67,0.3)',
+              color: 'var(--ac-dim)',
             }}
           >
-            {loading ? '…' : VI.insight.ask}
+            {loading && <span className="ai-spinner" aria-hidden="true" />}
+            {loading ? VI.insight.typing : VI.insight.ask}
           </button>
         </div>
-      </div>
+      </form>
 
     </div>
   );

@@ -1,77 +1,77 @@
 /**
- * 倪海厦 天纪 / 地纪 / 人纪 — 共享类型定义
+ * Nghê Hải Hạ — Thiên Kỷ / Địa Kỷ / Nhân Kỷ — định nghĩa kiểu dùng chung
  */
 
-/** 三纪分类 */
+/** Phân loại Tam Kỷ */
 export type SanJiCategory = 'tianji' | 'diji' | 'renji';
 
-/** 课程/模块 */
+/** Khóa học / mô-đun */
 export interface NiModule {
   id: string;
   category: SanJiCategory;
-  /** 中文名 */
+  /** Tên tiếng Trung (đã Việt hóa theo âm Hán Việt) */
   name: string;
-  /** 英文名 */
+  /** Tên tiếng Anh */
   nameEn: string;
-  /** 简短副标题 */
+  /** Phụ đề ngắn */
   subtitle: string;
-  /** 简要描述 */
+  /** Mô tả ngắn */
   description: string;
-  /** 详细介绍（多段） */
+  /** Giới thiệu chi tiết (nhiều đoạn) */
   details: string[];
-  /** 学派归属 */
+  /** Học phái */
   school?: string;
-  /** 课时信息 */
+  /** Thông tin số buổi học */
   lessons?: string;
-  /** 参考书目 */
+  /** Thư mục tham khảo */
   references: string[];
-  /** 核心概念/关键词 */
+  /** Khái niệm cốt lõi / từ khóa */
   keywords: string[];
-  /** 图标字符 */
+  /** Ký tự biểu tượng */
   icon: string;
-  /** 状态 */
+  /** Trạng thái */
   status: 'active' | 'preview' | 'coming';
-  /** 排序权重 */
+  /** Trọng số sắp xếp */
   order: number;
-  /** 路由 slug */
+  /** Slug định tuyến */
   slug: string;
-  /** 子章节 */
+  /** Các chương con */
   chapters: NiChapter[];
 }
 
-/** 章节 */
+/** Chương */
 export interface NiChapter {
   id: string;
   title: string;
   subtitle?: string;
   description: string;
-  /** 核心要点 */
+  /** Điểm cốt lõi */
   keyPoints: string[];
-  /** 倪师语录 */
+  /** Ngữ lục của Nghê sư */
   quotes?: string[];
-  /** 排序 */
+  /** Thứ tự */
   order: number;
 }
 
-/** 易经六十四卦 */
+/** Sáu mươi tư quẻ Kinh Dịch */
 export interface Hexagram {
   number: number;
   name: string;
-  /** 卦象描述 如「天泽履」 */
+  /** Mô tả quẻ, ví dụ "Thiên Trạch Lý" */
   composition: string;
-  /** 上卦 */
+  /** Quẻ trên (thượng quái) */
   upper: string;
-  /** 下卦 */
+  /** Quẻ dưới (hạ quái) */
   lower: string;
-  /** 卦辞要点 */
+  /** Điểm chính của quẻ từ */
   meaning: string;
-  /** 倪师讲解要点 */
+  /** Điểm chính Nghê sư giảng giải */
   niInterpretation: string;
-  /** 断事要诀 */
+  /** Yếu quyết đoán sự */
   divination: string;
 }
 
-/** 堪舆条目 */
+/** Mục Kham dư */
 export interface FengShuiEntry {
   id: string;
   title: string;
@@ -80,7 +80,7 @@ export interface FengShuiEntry {
   keyPoints: string[];
 }
 
-/** 人纪中医条目 */
+/** Mục Đông y trong Nhân Kỷ */
 export interface MedicalEntry {
   id: string;
   moduleId: string;
@@ -91,68 +91,68 @@ export interface MedicalEntry {
   relatedAcupoints?: string[];
 }
 
-/** 针灸经验穴位 */
+/** Huyệt vị kinh nghiệm châm cứu */
 export interface AcuExperience {
   id: number;
-  /** 适应症/疾病 */
+  /** Chứng trạng / bệnh */
   condition: string;
-  /** 穴位组合 */
+  /** Tổ hợp huyệt vị */
   acupoints: string;
-  /** 分类 */
+  /** Phân loại */
   category: string;
-  /** 补充说明 */
+  /** Ghi chú bổ sung */
   note?: string;
 }
 
-/** 透针透穴法 */
+/** Phép thấu châm thấu huyệt */
 export interface TransNeedling {
   id: number;
-  /** 透穴组合：A透B */
+  /** Tổ hợp thấu huyệt: A thấu B */
   combo: string;
-  /** 治疗症状 */
+  /** Triệu chứng điều trị */
   indication: string;
-  /** 配穴 */
+  /** Huyệt phối hợp */
   supporting?: string;
-  /** 来源 */
+  /** Nguồn */
   source: string;
 }
 
-/** 汉唐方剂 */
+/** Phương tễ Hán Đường */
 export interface HantangFormula {
   id: number;
-  /** 方名（如「白带丸」、「大禹丸」） */
+  /** Tên phương (vd "Bạch Đới Hoàn", "Đại Vũ Hoàn") */
   name: string;
-  /** 主治疾病 */
+  /** Bệnh chủ trị */
   indication: string;
-  /** 核心理论（一句话） */
+  /** Lý luận cốt lõi (một câu) */
   theory?: string;
-  /** 主要成分（公开部分） */
+  /** Thành phần chính (phần công khai) */
   ingredients?: string;
 }
 
-/** 经典经方 */
+/** Kinh phương cổ điển */
 export interface ClassicFormula {
   id: string;
-  /** 方名 */
+  /** Tên phương */
   name: string;
-  /** 出处 */
+  /** Xuất xứ */
   source: string;
-  /** 组成药物 */
+  /** Vị thuốc cấu thành */
   composition: string;
-  /** 主治 */
+  /** Chủ trị */
   indication: string;
-  /** 倪师用法要点 */
+  /** Điểm chính về cách dùng của Nghê sư */
   niUsage?: string;
 }
 
-/** 天纪课程集数结构 */
+/** Cấu trúc các tập khóa Thiên Kỷ */
 export interface TianjiEpisode {
-  /** DVD编号 1-24 */
+  /** Số hiệu DVD 1-24 */
   dvd: number;
-  /** 前半段主题 */
+  /** Chủ đề nửa đầu */
   firstHalf: string;
-  /** 后半段主题 */
+  /** Chủ đề nửa sau */
   secondHalf: string;
-  /** 关键内容 */
+  /** Nội dung then chốt */
   highlights: string[];
 }

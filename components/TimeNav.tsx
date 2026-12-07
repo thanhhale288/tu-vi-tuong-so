@@ -2,6 +2,8 @@
 import { motion } from 'framer-motion';
 import { STEMS, SI_HUA_TABLE } from '@/lib/ziwei/constants';
 import type { ZiweiChart } from '@/lib/ziwei/types';
+import { UX_SITE } from '@/lib/i18n/vi-ux-site';
+import { VI, starShort, stemLabel, siHuaLabel } from '@/lib/i18n/vi';
 
 export type TimeView = 'mingpan' | 'daxian' | 'liunian';
 
@@ -13,12 +15,12 @@ interface TimeNavProps {
   onYearChange: (year: number) => void;
 }
 
-/** 由年份计算天干索引 (0-9) */
+/** Tính chỉ số thiên can (0-9) từ năm */
 export function getYearStemIndex(year: number): number {
   return ((year - 4) % 10 + 10) % 10;
 }
 
-/** 根据天干索引返回四化映射：starName → SiHua */
+/** Trả về bảng tứ hóa theo chỉ số thiên can: starName → SiHua */
 export function buildSiHuaOverlay(stemIndex: number): Record<string, string> {
   const stars = SI_HUA_TABLE[stemIndex];
   if (!stars) return {};
@@ -31,10 +33,10 @@ export function buildSiHuaOverlay(stemIndex: number): Record<string, string> {
 }
 
 const SIHUA_COLORS: Record<string, string> = {
-  '禄': '#4ade80',
-  '权': '#60a5fa',
-  '科': '#facc15',
-  '忌': '#f87171',
+  '禄': 'var(--sh-lu-tx)',
+  '权': 'var(--sh-quan-tx)',
+  '科': 'var(--sh-ke-tx)',
+  '忌': 'var(--sh-ji-tx)',
 };
 
 export default function TimeNav({
@@ -46,7 +48,7 @@ export default function TimeNav({
 }: TimeNavProps) {
   const currentDx = chart.daXians[chart.currentDaXianIndex];
 
-  // 计算当前叠加四化信息
+  // Tính thông tin tứ hóa chồng hiện tại
   const getOverlayInfo = (): { stemName: string; overlay: Record<string, string> } | null => {
     if (view === 'mingpan') return null;
 
@@ -75,9 +77,9 @@ export default function TimeNav({
 
   return (
     <div className="mb-3">
-      {/* Tab 行 */}
+      {/* Hàng tab */}
       <div
-        className="flex items-center rounded-xl p-1 gap-1"
+        className="flex flex-wrap sm:flex-nowrap items-stretch rounded-xl p-1 gap-1"
         style={{ background: 'var(--t-surface)', border: '1px solid var(--t-border)' }}
       >
         <TabButton
@@ -94,9 +96,9 @@ export default function TimeNav({
           {currentDx ? `Đại hạn ${currentDx.startAge}–${currentDx.endAge}` : 'Đại hạn'}
         </TabButton>
 
-        {/* 流年 — 含年份切换 */}
+        {/* Lưu niên: kèm chuyển năm */}
         <div
-          className="relative flex-1 flex items-center justify-center rounded-lg py-1.5 gap-1 transition-all duration-200"
+          className="relative flex-1 basis-full sm:basis-0 flex items-center justify-center rounded-lg min-h-[40px] py-0.5 gap-1 transition-all duration-200"
           style={{
             background: view === 'liunian'
               ? 'rgba(212,168,67,0.12)'
@@ -107,31 +109,36 @@ export default function TimeNav({
           }}
         >
           <button
+            type="button"
             onClick={() => onViewChange('liunian')}
-            className="text-[12px] font-medium flex-1 text-center"
+            className="text-[13px] sm:text-[12px] font-medium flex-1 self-stretch text-center whitespace-nowrap"
             style={{ color: view === 'liunian' ? 'var(--t-gold)' : 'var(--t-faint)' }}
           >
             Lưu niên
           </button>
-          {/* 年份 +/- */}
+          {/* Năm +/- */}
           <div className="flex items-center gap-0.5">
             <button
+              type="button"
+              aria-label={UX_SITE.yearLabel(liunianYear - 1)}
               onClick={e => { e.stopPropagation(); onYearChange(liunianYear - 1); if (view !== 'liunian') onViewChange('liunian'); }}
-              className="text-[12px] w-5 h-5 flex items-center justify-center rounded"
+              className="text-[18px] leading-none w-9 h-9 sm:w-7 sm:h-7 flex items-center justify-center rounded"
               style={{ color: 'var(--t-faint)' }}
             >
               ‹
             </button>
             <span
-              className="text-[12px] font-mono min-w-[36px] text-center cursor-pointer"
+              className="text-[13px] sm:text-[12px] tabular-nums min-w-[40px] text-center cursor-pointer"
               style={{ color: view === 'liunian' ? 'var(--t-gold)' : 'var(--t-faint)' }}
               onClick={() => onViewChange('liunian')}
             >
               {liunianYear}
             </span>
             <button
+              type="button"
+              aria-label={UX_SITE.yearLabel(liunianYear + 1)}
               onClick={e => { e.stopPropagation(); onYearChange(liunianYear + 1); if (view !== 'liunian') onViewChange('liunian'); }}
-              className="text-[12px] w-5 h-5 flex items-center justify-center rounded"
+              className="text-[18px] leading-none w-9 h-9 sm:w-7 sm:h-7 flex items-center justify-center rounded"
               style={{ color: 'var(--t-faint)' }}
             >
               ›
@@ -140,7 +147,7 @@ export default function TimeNav({
         </div>
       </div>
 
-      {/* 叠加四化说明行 */}
+      {/* Dòng giải thích tứ hóa chồng */}
       {overlayInfo && (
         <motion.div
           initial={{ opacity: 0, y: -4 }}
@@ -148,16 +155,15 @@ export default function TimeNav({
           transition={{ duration: 0.2 }}
           className="flex items-center gap-2 mt-1.5 px-1 flex-wrap"
         >
-          <span className="text-[12px]" style={{ color: 'var(--t-faint)' }}>
-            {view === 'daxian' ? 'Đại hạn' : `${liunianYear}`}·{overlayInfo.stemName} tứ hóa:
+          <span className="text-[12px] leading-snug" style={{ color: 'var(--t-faint)' }}>
+            {view === 'daxian' ? VI.timeNav.daxian : `${liunianYear}`}·{stemLabel(overlayInfo.stemName, false)} tứ hóa:
           </span>
           {(['禄', '权', '科', '忌'] as const).map(sh => {
             const starName = Object.keys(overlayInfo.overlay).find(k => overlayInfo.overlay[k] === sh);
             if (!starName) return null;
-            const gloss = ({ 禄: 'Lộc', 权: 'Quyền', 科: 'Khoa', 忌: 'Kỵ' } as const)[sh];
             return (
-              <span key={sh} className="text-[12px] font-medium" style={{ color: SIHUA_COLORS[sh] }}>
-                {starName} hóa {gloss}
+              <span key={sh} className="text-[12px] leading-snug font-medium whitespace-nowrap" style={{ color: SIHUA_COLORS[sh] }}>
+                {starShort(starName)} hóa {siHuaLabel(sh)}
               </span>
             );
           })}
@@ -178,8 +184,10 @@ function TabButton({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="flex-1 py-2 text-[12px] font-medium rounded-lg transition-all duration-200"
+      aria-pressed={active}
+      className="flex-1 basis-[calc(50%-2px)] sm:basis-0 min-h-[40px] px-2 py-2 text-[13px] sm:text-[12px] font-medium rounded-lg transition-all duration-200 whitespace-nowrap"
       style={{
         background: active ? 'rgba(212,168,67,0.12)' : 'transparent',
         color: active ? 'var(--t-gold)' : 'var(--t-faint)',

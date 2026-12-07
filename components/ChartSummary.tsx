@@ -1,9 +1,8 @@
 'use client';
 import { motion } from 'framer-motion';
 import type { ZiweiChart } from '@/lib/ziwei/types';
-import { BRANCHES, STEMS } from '@/lib/ziwei/constants';
 import { detectPatterns, getMingGongSummary } from '@/lib/ziwei/patterns';
-import { VI, juLabel, palaceShort, siHuaLabel } from '@/lib/i18n/vi';
+import { VI, juLabel, palaceShort, siHuaLabel, starLabel, traitLabel, natureLabel, patternNameVi, patternDescVi, patternConditionLine, patternSource, ganzhiLabel, branchLabel } from '@/lib/i18n/vi';
 
 interface ChartSummaryProps {
   chart: ZiweiChart;
@@ -38,9 +37,9 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: 0.3, duration: 0.5 }}
-      className="space-y-4"
+      className="ziwei-summary space-y-4"
     >
-      {/* ── 命格总览 ── */}
+      {/* ── Tổng quan mệnh cách ── */}
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
@@ -52,42 +51,42 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
           {ts.overview}
         </div>
 
-        <div className="flex flex-wrap items-start gap-4">
-          <div>
+        <div className="flex flex-wrap items-start gap-x-6 gap-y-4">
+          <div className="min-w-0 max-w-full">
             <div className="text-[12px] mb-1.5" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>{ts.mingStars}</div>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               {mingStars.length > 0 ? (
                 mingStars.map(s => (
-                  <span key={s} className="font-bold text-lg" style={{ color: 'var(--t-gold)' }}>{s}</span>
+                  <span key={s} className="font-bold text-lg leading-snug" style={{ color: 'var(--t-gold)' }}>{starLabel(s)}</span>
                 ))
               ) : (
                 <span className="text-sm" style={{ color: 'var(--t-faint)' }}>{ts.empty}</span>
               )}
             </div>
             {nature && (
-              <div className="text-[12px] mt-1" style={{ color: 'var(--t-gold)', opacity: 0.5 }}>{nature}</div>
+              <div className="text-[12px] mt-1" style={{ color: 'var(--t-gold)', opacity: 0.75 }}>{natureLabel(nature)}</div>
             )}
           </div>
 
           {keywords.length > 0 && (
-            <div>
+            <div className="min-w-0 max-w-full">
               <div className="text-[12px] mb-1.5" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>{ts.traits}</div>
               <div className="flex flex-wrap gap-1.5">
                 {keywords.map(k => (
-                  <span key={k} className="text-[12px] px-2 py-0.5 rounded-full"
+                  <span key={k} className="text-[12px] leading-snug px-2 py-0.5 rounded-full"
                     style={{
                       color: 'var(--t-gold)',
                       background: 'rgba(212,168,67,0.08)',
                       border: '1px solid rgba(212,168,67,0.15)',
                     }}>
-                    {k}
+                    {traitLabel(k)}
                   </span>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="ml-auto text-right">
+          <div className="w-full sm:w-auto sm:ml-auto sm:text-right">
             <div className="text-[12px] mb-1" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>{ts.juAndDaxian}</div>
             <div className="text-[13px]" style={{ color: 'var(--t-text2)' }}>{juLabel(chart.wuxingJuName)}</div>
             {currentDx && (
@@ -105,13 +104,13 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
             {ts.lunar} {chart.lunarInfo.lunarYear}/{chart.lunarInfo.isLeapMonth ? `${ts.leapMonth} ` : ''}
             {chart.lunarInfo.lunarMonth}/{chart.lunarInfo.lunarDay}
           </span>
-          <span>{ts.yearHour(`${STEMS[chart.lunarInfo.yearStem]}${BRANCHES[chart.lunarInfo.yearBranch]}`, BRANCHES[chart.birthInfo.hour])}</span>
-          <span>{ts.mingShen(BRANCHES[chart.mingGongBranch], BRANCHES[chart.shenGongBranch])}</span>
+          <span>{ts.yearHour(ganzhiLabel(chart.lunarInfo.yearStem, chart.lunarInfo.yearBranch), branchLabel(chart.birthInfo.hour))}</span>
+          <span>{ts.mingShen(branchLabel(chart.mingGongBranch), branchLabel(chart.shenGongBranch))}</span>
         </div>
       </div>
       </motion.div>
 
-      {/* ── 本命四化 ── */}
+      {/* ── Tứ hóa bản mệnh ── */}
       {siHuaSummary.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -123,21 +122,21 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
             <span style={{ color: 'var(--t-gold)', opacity: 0.6 }}>◆</span>
             {ts.natalSihua}
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
             {siHuaSummary.map(({ name, siHua, palaceName }) => {
               const colors: Record<string, { text: string; bg: string; border: string }> = {
-                '禄': { text: '#4ade80', bg: 'rgba(74,222,128,0.06)', border: 'rgba(74,222,128,0.2)' },
-                '权': { text: '#60a5fa', bg: 'rgba(96,165,250,0.06)', border: 'rgba(96,165,250,0.2)' },
-                '科': { text: '#facc15', bg: 'rgba(250,204,21,0.06)', border: 'rgba(250,204,21,0.2)' },
-                '忌': { text: '#f87171', bg: 'rgba(248,113,113,0.06)', border: 'rgba(248,113,113,0.2)' },
+                '禄': { text: 'var(--sh-lu-tx)', bg: 'rgba(74,222,128,0.06)', border: 'rgba(74,222,128,0.2)' },
+                '权': { text: 'var(--sh-quan-tx)', bg: 'rgba(96,165,250,0.06)', border: 'rgba(96,165,250,0.2)' },
+                '科': { text: 'var(--sh-ke-tx)', bg: 'rgba(250,204,21,0.06)', border: 'rgba(250,204,21,0.2)' },
+                '忌': { text: 'var(--sh-ji-tx)', bg: 'rgba(248,113,113,0.06)', border: 'rgba(248,113,113,0.2)' },
               };
               const c = colors[siHua] || colors['禄'];
               return (
                 <div key={name + siHua}
-                  className="flex items-center justify-between px-3 py-2 rounded-lg text-[12px]"
+                  className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-3 py-2 rounded-lg text-[13px] leading-snug min-w-0"
                   style={{ background: c.bg, border: `1px solid ${c.border}`, color: c.text }}
                 >
-                  <span className="font-medium">{name}</span>
+                  <span className="font-medium">{starLabel(name)}</span>
                   <div className="flex items-center gap-1.5 text-right">
                     <span style={{ opacity: 0.6 }} className="text-[12px]">{palaceShort(palaceName)}</span>
                     <span className="font-bold">{ts.hua(siHuaLabel(siHua))}</span>
@@ -150,7 +149,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
         </motion.div>
       )}
 
-      {/* ── 格局识别 ── */}
+      {/* ── Nhận diện cách cục ── */}
       {patterns.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -161,7 +160,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
           <div className="text-[12px] tracking-widest mb-3 flex items-center gap-2" style={{ color: 'var(--t-faint)' }}>
             <span style={{ color: 'var(--t-gold)', opacity: 0.6 }}>◉</span>
             {ts.patterns}
-            <span className="text-[12px] ml-auto" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>{ts.patternCount(patterns.length)}</span>
+            <span className="text-[12px] ml-auto whitespace-nowrap" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>{ts.patternCount(patterns.length)}</span>
           </div>
           <div className="space-y-2">
             {patterns.map((p, i) => {
@@ -174,10 +173,10 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                   transition={{ delay: 0.8 + i * 0.08 }}
                   className="card-inner rounded-lg p-3"
                 >
-                  <div className="flex items-center gap-2 mb-1.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1.5">
                     <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${st.dot}`} />
-                    <span className={`text-[13px] font-medium ${st.label}`}>{p.name}</span>
-                    <div className="flex gap-1 ml-auto">
+                    <span className={`text-[14px] leading-snug font-medium min-w-0 flex-1 basis-40 ${st.label}`}>{patternNameVi(p.name)}</span>
+                    <div className="flex gap-1 ml-auto flex-shrink-0">
                       {p.palaces.slice(0, 2).map(pa => (
                         <span key={pa} className={`text-[11px] px-1.5 py-px rounded-full border ${st.badge}`}>
                           {palaceShort(pa)}
@@ -185,31 +184,31 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                       ))}
                     </div>
                   </div>
-                  <p className="text-[13px] leading-relaxed pl-3.5" style={{ color: 'var(--t-text2)' }}>
-                    {p.description}
+                  <p className="text-[14px] sm:text-[13px] leading-relaxed pl-3.5" style={{ color: 'var(--t-text2)' }}>
+                    {patternDescVi(p.name, p.description)}
                   </p>
 
                   {p.conditions && (
                     <div className="mt-2 pl-3.5 space-y-0.5">
                       {p.conditions.required.length > 0 && (
-                        <div className="text-[13px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
+                        <div className="text-[14px] sm:text-[13px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
                           <span className="font-medium" style={{ color: 'var(--t-gold)' }}>{ts.required}</span>
                           <span style={{ opacity: 0.6 }}> · </span>
-                          {p.conditions.required.join('、')}
+                          {patternConditionLine(p.conditions.required)}
                         </div>
                       )}
                       {p.conditions.bonus && p.conditions.bonus.length > 0 && (
-                        <div className="text-[13px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
+                        <div className="text-[14px] sm:text-[13px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
                           <span className="font-medium text-emerald-500">{ts.bonus}</span>
                           <span style={{ opacity: 0.6 }}> · </span>
-                          {p.conditions.bonus.join('、')}
+                          {patternConditionLine(p.conditions.bonus)}
                         </div>
                       )}
                       {p.conditions.breaking && p.conditions.breaking.length > 0 && (
-                        <div className="text-[13px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
+                        <div className="text-[14px] sm:text-[13px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
                           <span className="font-medium text-orange-500">{ts.breaking}</span>
                           <span style={{ opacity: 0.6 }}> · </span>
-                          {p.conditions.breaking.join('、')}
+                          {patternConditionLine(p.conditions.breaking)}
                         </div>
                       )}
                     </div>
@@ -217,7 +216,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
 
                   {p.source && (
                     <div className="text-[12px] mt-1.5 pl-3.5" style={{ color: 'var(--t-faint)', opacity: 0.5 }}>
-                      {ts.source} · {p.source}
+                      {ts.source} · {patternSource(p.source)}
                     </div>
                   )}
                 </motion.div>
@@ -228,7 +227,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
         </motion.div>
       )}
 
-      {/* ── 大限运程 ── */}
+      {/* ── Hành trình đại hạn ── */}
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
@@ -251,7 +250,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                     ? '1px solid rgba(147,51,234,0.4)'
                     : '1px solid var(--t-border)',
                   background: isCurrent ? 'rgba(147,51,234,0.08)' : 'transparent',
-                  color: isCurrent ? '#a78bfa' : 'var(--t-faint)',
+                  color: isCurrent ? 'var(--sh-purple-tx)' : 'var(--t-faint)',
                 }}
               >
                 <div className="font-mono tabular-nums">{dx.startAge}~{dx.endAge}</div>

@@ -42,7 +42,7 @@ const html = renderToStaticMarkup(exports.default());
 assert.equal((html.match(/>Bản mệnh<\/button>/g) ?? []).length, 1,
   'generated chart must expose exactly one natal/time navigation, owned by ChartBoard');
 const panelClass = html.match(/class="([^"]*card-glass[^"]*)"/g)?.find(x => x.includes('flex-col')) ?? '';
-assert.ok(panelClass.includes('h-[min(44rem,80dvh)]'), 'panel must have a viewport-bounded height');
+assert.ok(panelClass.includes('h-[min(52rem,calc(100dvh-6rem))]'), 'panel must have a viewport-bounded height');
 assert.ok(panelClass.includes('min-h-0') && panelClass.includes('min-w-0'));
 assert.match(html, /class="[^"]*overflow-y-auto[^"]*overscroll-contain[^"]*min-h-0/,
   'history must remain the scrollable flex child');

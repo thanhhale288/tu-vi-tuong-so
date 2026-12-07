@@ -15,7 +15,9 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 const notoSansSC = Noto_Sans_SC({
-  subsets: ['latin'],
+  // next/font: Noto Sans SC không có subset chinese-*; latin + vietnamese hợp lệ.
+  // preload:false → tải đủ mặt chữ (kể cả Hán) thay vì chỉ preload latin.
+  subsets: ['latin', 'vietnamese'],
   weight: ['400', '500', '700'],
   variable: '--font-noto-sc',
   display: 'swap',

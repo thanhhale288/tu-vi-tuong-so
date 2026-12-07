@@ -2,11 +2,11 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ZiweiChart, Palace, Star } from '@/lib/ziwei/types';
-import { BRANCHES, STEMS } from '@/lib/ziwei/constants';
 import { boshiShenName, jiangQianShenName, suiQianShenName } from '@/lib/ziwei/shier-shen';
 import PalaceCell from './PalaceCell';
 import TimeNav, { type TimeView, getYearStemIndex, buildSiHuaOverlay } from './TimeNav';
-import { VI, juLabel, palaceShort, SIHUA_FULL_VI } from '@/lib/i18n/vi';
+import { UX_SITE } from '@/lib/i18n/vi-ux-site';
+import { VI, juLabel, palaceShort, SIHUA_FULL_VI, branchLabel } from '@/lib/i18n/vi';
 
 interface ChartBoardProps {
   chart: ZiweiChart;
@@ -22,7 +22,7 @@ const BRANCH_GRID_POS: Record<number, [number, number]> = {
   2: [4, 1], 1: [4, 2], 0: [4, 3], 11: [4, 4],
 };
 
-// 每个地支宫位在网格中的中心坐标（百分比）
+// Tọa độ tâm (phần trăm) của mỗi cung địa chi trong lưới
 const BRANCH_SVG_POS: Record<number, [number, number]> = {
   5: [12.5, 12.5], 6: [37.5, 12.5], 7: [62.5, 12.5], 8: [87.5, 12.5],
   4: [12.5, 37.5],                                      9: [87.5, 37.5],
@@ -30,7 +30,7 @@ const BRANCH_SVG_POS: Record<number, [number, number]> = {
   2: [12.5, 87.5], 1: [37.5, 87.5], 0: [62.5, 87.5], 11: [87.5, 87.5],
 };
 
-// 绕盘面顺时针排列（用于三方四正四边形排序）
+// Thứ tự theo chiều kim đồng hồ quanh mặt đĩa (dùng sắp xếp tứ giác tam phương tứ chính)
 const CLOCKWISE_INDEX: Record<number, number> = {
   5: 0, 6: 1, 7: 2, 8: 3,
   9: 4, 10: 5,
@@ -42,13 +42,13 @@ function sortClockwise(branches: number[]): number[] {
   return [...branches].sort((a, b) => CLOCKWISE_INDEX[a] - CLOCKWISE_INDEX[b]);
 }
 
-/** 三方四正：本宫 + 对宫 + 两个三合宫 */
+/** Tam phương tứ chính: bản cung + đối cung + hai cung tam hợp */
 function getSanFangSiZheng(branch: number): [number, number, number, number] {
   return [
     branch,
-    (branch + 6) % 12,   // 对宫
-    (branch + 4) % 12,   // 三合1
-    (branch + 8) % 12,   // 三合2
+    (branch + 6) % 12,   // đối cung
+    (branch + 4) % 12,   // tam hợp 1
+    (branch + 8) % 12,   // tam hợp 2
   ];
 }
 
@@ -62,7 +62,7 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
   const palaceMap: Record<number, Palace> = {};
   chart.palaces.forEach(p => { palaceMap[p.branch] = p; });
 
-  // 计算当前叠加四化数据（大限或流年）
+  // Tính dữ liệu tứ hóa chồng hiện tại (đại hạn hoặc lưu niên)
   const currentDx = chart.daXians[chart.currentDaXianIndex];
   const overlayData: Record<string, string> = (() => {
     if (timeView === 'daxian' && currentDx) {
@@ -78,7 +78,7 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
   const tb = VI.board;
   const tc = VI.chart;
 
-  // 十二神煞只在展示层计算：岁前/将前按当前视图支，博士始终按生年干与性别。
+  // Thập nhị thần sát chỉ tính ở lớp hiển thị: Tuế tiền/Tướng tiền theo chi của chế độ xem hiện tại, Bác sĩ luôn theo can năm sinh và giới tính.
   const shierShenAnchor = timeView === 'liunian'
     ? (((liunianYear - 4) % 12) + 12) % 12
     : timeView === 'daxian' && currentDx
@@ -94,13 +94,13 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
     }
   };
 
-  // 三方四正
+  // Tam phương tứ chính
   const sanFangBranches = selectedBranch !== null ? getSanFangSiZheng(selectedBranch) : null;
   const sanFangSet = sanFangBranches ? new Set(sanFangBranches) : null;
 
   return (
     <div className="w-full select-none">
-      {/* 时间导航轴 */}
+      {/* Trục điều hướng thời gian */}
       <TimeNav
         chart={chart}
         view={timeView}
@@ -109,7 +109,7 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
         onYearChange={setLiunianYear}
       />
 
-      {/* 命盘标题 */}
+      {/* Tiêu đề lá số */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -123,11 +123,17 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
         </h2>
       </motion.div>
 
-      {/* 4x4 命盘网格（含 SVG 叠加层） */}
+      {/* Lưới 4x4 (kèm lớp SVG phủ). Màn hẹp: cuộn ngang có chủ đích để chữ Việt không bị ép */}
       <div
-        className="grid rounded-xl overflow-hidden relative"
+        className="ziwei-chart-scroll"
+        role="region"
+        tabIndex={0}
+        aria-label={UX_SITE.chartScrollLabel}
+      >
+      <div
+        className="ziwei-chart-grid grid rounded-xl overflow-hidden relative w-full max-w-full"
         style={{
-          gridTemplateColumns: 'repeat(4, 1fr)',
+          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
           gridTemplateRows: 'repeat(4, auto)',
           gap: '1px',
           background: 'var(--t-border)',
@@ -140,7 +146,7 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
           const palace = palaceMap[branch];
           if (!palace) return null;
           return (
-            <div key={branch} style={{ gridRow: row, gridColumn: col, background: 'var(--t-bg)' }}>
+            <div key={branch} className="min-w-0 overflow-hidden" style={{ gridRow: row, gridColumn: col, background: 'var(--t-bg)' }}>
               <PalaceCell
                 palace={palace}
                 shierShen={{
@@ -161,7 +167,7 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
           );
         })}
 
-        {/* 中央信息区 */}
+        {/* Vùng thông tin trung tâm */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -176,8 +182,8 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
           <div className="text-center space-y-1">
             <div className="text-[12px] tracking-[0.3em] font-medium" style={{ color: 'var(--t-gold)' }}>{tc.brandShort}</div>
             <div className="text-[12px] space-y-0.5" style={{ color: 'var(--t-faint)' }}>
-              <div>{tb.ming} <span style={{ color: 'var(--t-gold)', opacity: 0.7 }}>{BRANCHES[chart.mingGongBranch]}</span></div>
-              <div>{tb.shen} <span className="text-sky-500/70">{BRANCHES[chart.shenGongBranch]}</span></div>
+              <div>{tb.ming} <span style={{ color: 'var(--t-gold)', opacity: 0.7 }}>{branchLabel(chart.mingGongBranch)}</span></div>
+              <div>{tb.shen} <span className="text-sky-500/70">{branchLabel(chart.shenGongBranch)}</span></div>
               <div className="text-[12px]" style={{ color: 'var(--t-gold)', opacity: 0.75 }}>{juLabel(chart.wuxingJuName)}</div>
             </div>
           </div>
@@ -200,7 +206,7 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
           </div>
         </motion.div>
 
-        {/* ── 三方四正 SVG 连线（绝对定位在 grid 内部，受 overflow:hidden 裁切） ── */}
+        {/* ── Đường nối SVG tam phương tứ chính (định vị tuyệt đối trong grid, bị overflow:hidden cắt) ── */}
         <AnimatePresence>
           {sanFangBranches !== null && (
             <motion.div
@@ -223,24 +229,24 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
                 style={{ display: 'block' }}
               >
                 {(() => {
-                  // 三角形（三方）+ 一条直线（对宫）
-                  const p0 = BRANCH_SVG_POS[sanFangBranches[0]]; // 本宫
-                  const p1 = BRANCH_SVG_POS[sanFangBranches[1]]; // 对宫
-                  const p2 = BRANCH_SVG_POS[sanFangBranches[2]]; // 三合1
-                  const p3 = BRANCH_SVG_POS[sanFangBranches[3]]; // 三合2
+                  // Tam giác (tam phương) + một đường thẳng (đối cung)
+                  const p0 = BRANCH_SVG_POS[sanFangBranches[0]]; // bản cung
+                  const p1 = BRANCH_SVG_POS[sanFangBranches[1]]; // đối cung
+                  const p2 = BRANCH_SVG_POS[sanFangBranches[2]]; // tam hợp 1
+                  const p3 = BRANCH_SVG_POS[sanFangBranches[3]]; // tam hợp 2
                   const dash = "6,5";
                   const stroke = "rgba(37,99,235,0.55)";
                   const sw = "1.5";
                   return (
                     <>
-                      {/* 对宫直线：本宫 ↔ 对宫（穿过中心） */}
+                      {/* Đường đối cung: bản cung ↔ đối cung (xuyên qua tâm) */}
                       <line
                         x1={`${p0[0]}%`} y1={`${p0[1]}%`}
                         x2={`${p1[0]}%`} y2={`${p1[1]}%`}
                         stroke={stroke} strokeWidth={sw}
                         strokeDasharray={dash} strokeLinecap="round"
                       />
-                      {/* 三合三角形：本宫 → 三合1 → 三合2 → 本宫 */}
+                      {/* Tam giác tam hợp: bản cung → tam hợp 1 → tam hợp 2 → bản cung */}
                       <line
                         x1={`${p0[0]}%`} y1={`${p0[1]}%`}
                         x2={`${p2[0]}%`} y2={`${p2[1]}%`}
@@ -259,7 +265,7 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
                         stroke={stroke} strokeWidth={sw}
                         strokeDasharray={dash} strokeLinecap="round"
                       />
-                      {/* 四个宫位中心标记点 */}
+                      {/* Chấm đánh dấu tâm bốn cung */}
                       {[p0, p1, p2, p3].map((p, i) => (
                         <circle
                           key={i}
@@ -276,13 +282,17 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
           )}
         </AnimatePresence>
       </div>
+      </div>
+      <p className="ziwei-chart-scroll-hint" aria-hidden="true">
+        <span aria-hidden="true">↔</span> {UX_SITE.chartScrollHint}
+      </p>
 
-      {/* 图例 */}
+      {/* Chú giải */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.7 }}
-        className="mt-3 flex items-center justify-center gap-2.5 text-[12px] flex-wrap leading-relaxed"
+        className="ziwei-chart-legend mt-3 flex items-center justify-center gap-2.5 text-[12px] flex-wrap leading-relaxed"
       >
         {[
           { h: '化禄', c: 'text-emerald-500 border-emerald-500/30' },

@@ -1,329 +1,336 @@
 /**
- * 紫微斗数合盘知识库
- * 基于倪海厦《天纪》体系 + 《紫微斗数全书》古典断语 + 全网专业资料整合
- * 供合盘 AI 分析使用
+ * Kho tri thức hợp bàn Tử Vi Đẩu Số
+ * Dựa trên hệ thống «Thiên Kỷ» của Nghê Hải Hạ + các đoạn đoán cổ điển trong «Tử Vi Đẩu Số Toàn Thư» + tổng hợp tài liệu chuyên môn trên mạng
+ * Dùng cho AI phân tích hợp bàn
+ *
+ * Lưu ý: nhiều đoán ngữ cổ thư (và lời Nghê sư) có giọng tuyệt đối hoặc mang quy ước theo giới/tuổi tác.
+ * Khi diễn giải cho người dùng, chỉ coi là xu hướng, thử thách cần lưu ý kèm gợi ý vun đắp, không phải phán quyết;
+ * vai trò trong quan hệ áp theo tính chất của cung và sao, không theo giới tính.
  */
 
-// ─── 十四主星在夫妻宫的完整断语 ──────────────────────────
+// ─── Đoán ngữ đầy đủ của mười bốn chính tinh tại cung Phu Thê ──────────────────────
 
 export const STAR_IN_FUQI_GU: Record<string, {
-  summary: string;       // 一句话核心
-  good: string;          // 吉象条件/表现
-  bad: string;           // 凶象/注意事项
-  spouse_traits: string; // 配偶外形性格
-  timing: string;        // 婚期建议
-  ni_quote?: string;     // 倪海厦原话
+  summary: string;       // cốt lõi trong một câu
+  good: string;          // điều kiện/biểu hiện cát tượng
+  bad: string;           // hung tượng/điều cần lưu ý
+  spouse_traits: string; // ngoại hình, tính cách của người phối ngẫu
+  timing: string;        // gợi ý về thời điểm kết hôn
+  ni_quote?: string;     // nguyên văn lời Nghê Hải Hạ
 }> = {
   '紫微': {
-    summary: '配偶高傲能干，宜晚婚，感情以尊重为基础',
-    good: '三方有辅弼相夹，配偶贤能有才，婚后得贵助；三合见禄主财禄双全',
-    bad: '孤君无辅，配偶强势难沟通；辰戌宫夫妻情分淡薄；会破军：婚前有诸多阻碍',
-    spouse_traits: '配偶气质高傲，有主见，自尊心强，能力强但不轻易表达情感',
-    timing: '宜晚婚（男30以上，女27以上），早婚多挫折',
-    ni_quote: '紫微在夫妻宫，孤克，宜晚婚，感情好但沟通成本高',
+    summary: 'Người phối ngẫu kiêu hãnh, giỏi giang; nên kết hôn muộn, tình cảm lấy sự tôn trọng làm nền tảng',
+    good: 'Tam phương có Phụ Bật giáp cung thì người phối ngẫu hiền năng có tài, sau hôn nhân được quý nhân giúp đỡ; tam hợp gặp Lộc thì tiền tài và lộc đều vẹn toàn',
+    bad: 'Cô quân không có phụ tá thì người phối ngẫu cường thế, khó trao đổi; cung Thìn Tuất thì tình nghĩa vợ chồng nhạt mỏng; hội Phá Quân thì trước hôn nhân có nhiều trở ngại',
+    spouse_traits: 'Người phối ngẫu khí chất kiêu hãnh, có chính kiến, lòng tự tôn mạnh, năng lực giỏi nhưng không dễ bày tỏ tình cảm',
+    timing: 'Thiên về kết hôn muộn hơn, khi đã chín chắn; kết hôn quá sớm dễ gặp nhiều trắc trở (các mốc tuổi theo giới trong sách cũ là quan niệm lỗi thời, không áp dụng)',
+    ni_quote: 'Theo quan điểm Nghê sư: "Tử Vi tại cung Phu Thê thì cô khắc, nên kết hôn muộn; tình cảm tốt nhưng chi phí giao tiếp cao" (diễn giải mềm: cần dành thời gian và sự tôn trọng cho nhau)',
   },
   '天机': {
-    summary: '婚姻多变，宜年龄差较大的配偶',
-    good: '见禄存或化禄：感情尚可维持；会太阴：增添细腻温柔',
-    bad: '化忌或会煞：感情变化大，易有分离；天机善变，配偶对感情举棋不定',
-    spouse_traits: '配偶聪明多变，心思细腻，宗教哲学缘深，有点神经质',
-    timing: '宜年龄差异较大（差6岁以上），可降低双方变化冲突',
-    ni_quote: '天机善变，不宜独坐，婚姻充满变化',
+    summary: 'Hôn nhân nhiều biến động; hợp với người phối ngẫu chênh lệch tuổi khá lớn',
+    good: 'Gặp Lộc Tồn hoặc Hóa Lộc thì tình cảm còn duy trì được; hội Thái Âm thì thêm phần tinh tế, dịu dàng',
+    bad: 'Hóa Kỵ hoặc hội sát tinh thì tình cảm biến đổi lớn, dễ chia ly; Thiên Cơ hay thay đổi, người phối ngẫu do dự trong tình cảm',
+    spouse_traits: 'Người phối ngẫu thông minh, hay thay đổi, tâm tư tinh tế, có duyên sâu với tôn giáo triết học, hơi nhạy cảm, dễ lo nghĩ',
+    timing: 'Nên chênh lệch tuổi khá lớn (hơn kém từ 6 tuổi trở lên) để giảm xung đột do biến động của hai bên',
+    ni_quote: 'Thiên Cơ hay thay đổi, không nên độc tọa, hôn nhân đầy biến động',
   },
   '太阳': {
-    summary: '男命助妻，女命旺夫；落陷化忌则反主刑克',
-    good: '庙旺（卯至申宫）：配偶能干，男命有贤内助；女命嫁旺夫，婚姻美满',
-    bad: '落陷（酉至寅宫）：男命配偶病弱，女命嫁庸夫；化忌：女命"上不见父，下不见子，中不见夫"，那十年丈夫有重大灾难',
-    spouse_traits: '配偶开朗大方，有公众形象意识，慷慨但有时过于强势',
-    timing: '感情走势始热终冷，宜保持适当距离维持新鲜感',
-    ni_quote: '太阳化忌，上不见父，下不见子，中不见夫——女命那十年丈夫必有重大灾祸',
+    summary: 'Thiên về nâng đỡ người phối ngẫu (quy ước cổ thư: nam mệnh giúp vợ, nữ mệnh vượng phu; nên áp theo vai trò trong quan hệ, không theo giới); lạc hãm hóa Kỵ thì dễ có trắc trở cần lưu ý',
+    good: 'Miếu vượng (cung Mão đến Thân): người phối ngẫu giỏi giang, hai bên nâng đỡ nhau (cổ thư viết: nam mệnh có nội trợ hiền, nữ mệnh gặp chồng vượng phu), hôn nhân nhiều thuận lợi',
+    bad: 'Lạc hãm (cung Dậu đến Dần): người phối ngẫu dễ gặp chuyện sức khỏe hoặc công việc kém thuận lợi, cần quan tâm chăm sóc; Hóa Kỵ: theo cổ thư, dễ có cảm giác lẻ loi trong quan hệ ("trên không thấy cha, dưới không thấy con, giữa không thấy chồng"), giai đoạn đó nên chú ý sức khỏe, an toàn của người phối ngẫu và giữ sự chia sẻ',
+    spouse_traits: 'Người phối ngẫu cởi mở, phóng khoáng, có ý thức về hình ảnh trước công chúng, hào phóng nhưng đôi khi quá cường thế',
+    timing: 'Tình cảm diễn biến nóng lúc đầu, nguội về sau, nên giữ khoảng cách thích hợp để duy trì sự mới mẻ',
+    ni_quote: 'Theo quan điểm Nghê sư: "Thái Dương hóa Kỵ, trên không thấy cha, dưới không thấy con, giữa không thấy chồng" (với nữ mệnh; diễn giải mềm: mười năm đó người phối ngẫu dễ gặp thử thách lớn, cần đồng hành và phòng ngừa rủi ro)',
   },
   '武曲': {
-    summary: '寡宿之星，婚姻刑克，一律宜晚婚',
-    good: '武曲化禄：配偶有财能力，但男命反嫌妻太能干；见禄存夹辅：婚姻稳固有财',
-    bad: '化忌：孤寡，难婚，或配偶身有残疾；武曲七杀（卯酉宫）：婚姻恶劣之兆；遇四煞任一：主离婚；武曲破军：见煞忌刑曜婚姻必不利',
-    spouse_traits: '配偶刚烈独立，说话直接，不善表达情感，经济能力强但性格较孤克',
-    timing: '武曲系一律建议30岁以后结婚，早婚早散',
-    ni_quote: '武曲化忌，为刑囚之星，武曲系婚姻宜晚',
+    summary: 'Sao thiên về cô độc, hôn nhân nhiều thử thách, nhìn chung nên kết hôn muộn hơn',
+    good: 'Vũ Khúc hóa Lộc: người phối ngẫu có năng lực kiếm tiền, nhưng nam mệnh lại ngại vợ quá giỏi; gặp Lộc Tồn giáp Phụ Bật: hôn nhân vững chắc, có của cải',
+    bad: 'Hóa Kỵ: dễ cô đơn, duyên đến muộn, hoặc người phối ngẫu có chuyện sức khỏe cần quan tâm; Vũ Khúc Thất Sát (cung Mão Dậu): hôn nhân nhiều thử thách; gặp tứ sát: dễ bất hòa, nguy cơ ly hôn tăng; Vũ Khúc Phá Quân: gặp sát, Kỵ, hình diệu thì hôn nhân dễ bất lợi',
+    spouse_traits: 'Người phối ngẫu cương liệt, độc lập, nói năng thẳng thắn, không giỏi bày tỏ tình cảm, năng lực kinh tế mạnh nhưng tính cách khá cô khắc',
+    timing: 'Hệ Vũ Khúc thường được khuyên kết hôn muộn hơn, khi đã ổn định; kết hôn quá sớm dễ gặp trắc trở (mốc "sau 30 tuổi" là quan niệm cũ, chỉ để tham khảo)',
+    ni_quote: 'Vũ Khúc hóa Kỵ là sao hình tù, hệ Vũ Khúc hôn nhân nên muộn',
   },
   '天同': {
-    summary: '配偶温和享乐，宜年龄差较大，晚婚为吉',
-    good: '见禄存或化禄：配偶温和带财，家庭安稳；与太阴同：感情温柔甜蜜',
-    bad: '化忌：感情刚开始尚可，逐渐转淡，因协调不良引起怨怼；遇煞多：懒散变成负担',
-    spouse_traits: '配偶温和善良，乐观随和，但可能懒散，享乐主义较强',
-    timing: '男娶比自己小、女嫁比自己大，年龄差8年以上为最佳结发',
+    summary: 'Người phối ngẫu ôn hòa, ưa hưởng lạc; nên chênh lệch tuổi khá lớn, kết hôn muộn thì cát',
+    good: 'Gặp Lộc Tồn hoặc Hóa Lộc: người phối ngẫu ôn hòa có của, gia đình yên ổn; đồng cung Thái Âm: tình cảm dịu dàng ngọt ngào',
+    bad: 'Hóa Kỵ: lúc mới đầu tình cảm còn ổn, dần dần nhạt đi, do phối hợp không tốt mà sinh oán trách; gặp nhiều sát tinh: sự lười nhác trở thành gánh nặng',
+    spouse_traits: 'Người phối ngẫu ôn hòa, lương thiện, lạc quan dễ chịu, nhưng có thể lười nhác, thiên về chủ nghĩa hưởng lạc',
+    timing: 'Cổ thư cho rằng chênh lệch tuổi khá lớn (khoảng 8 tuổi trở lên) thì hợp, không phân biệt bên nào lớn hơn; đây chỉ là gợi ý, quan trọng hơn là hai bên hợp nhịp sống',
   },
   '廉贞': {
-    summary: '夫妻宫最不稳定的主星，生离死别风险高',
-    good: '廉贞天府（子午）：配偶温和清秀，感情尚可，配偶多为薪水族',
-    bad: '廉贞贪狼：非生离即死别；廉贞破军：水中做坟墓；廉贞七杀：半路埋尸体；化忌：感情骚扰不断，和好破裂循环；与火星同宫：纵有吉曜也分居',
-    spouse_traits: '配偶外形出众，善于交际，情绪价值高，但不稳定；可能离多聚少',
-    timing: '男命宜配年少之妻（年轻6-12岁），女命宜配年长之夫',
-    ni_quote: '廉贞贪狼/廉贞破军在夫妻宫，不管男命女命，非生离即死别；廉贞七杀——半路埋尸；廉贞破军——水中做冢；廉贞贪狼——横夭（夭折）',
+    summary: 'Chính tinh nhiều biến động nhất ở cung Phu Thê, hôn nhân dễ gặp thử thách lớn, cần đặc biệt chú ý vun đắp',
+    good: 'Liêm Trinh Thiên Phủ (Tý Ngọ): người phối ngẫu ôn hòa thanh tú, tình cảm còn tạm ổn, người phối ngẫu phần nhiều là người làm công ăn lương',
+    bad: 'Liêm Trinh Tham Lang: theo cổ thư là tổ hợp nhiều thăng trầm, dễ xa cách hoặc đổ vỡ nếu thiếu nỗ lực vun đắp; Liêm Trinh Phá Quân: tình cảm dễ biến động, nhiều tổn hao (hình tượng "làm mồ giữa nước" của cổ thư); Liêm Trinh Thất Sát: nhiều xa cách, vất vả (hình tượng "chôn thây giữa đường" của cổ thư); Hóa Kỵ: tình cảm quấy nhiễu không dứt, vòng lặp hòa rồi lại vỡ; đồng cung Hỏa Tinh: dù có cát diệu cũng dễ phải sống xa nhau hoặc cần giữ không gian riêng',
+    spouse_traits: 'Người phối ngẫu ngoại hình nổi bật, giỏi giao tiếp, giá trị cảm xúc cao nhưng không ổn định; có thể ly nhiều hợp ít',
+    timing: 'Cổ thư gợi ý nên có chênh lệch tuổi khá rõ (khoảng 6-12 tuổi) để bổ trợ cho nhau; chỉ để tham khảo, không phân biệt giới',
+    ni_quote: 'Theo quan điểm Nghê sư (lời cảnh báo rất mạnh của cổ thư, nên hiểu là tổ hợp nhiều thử thách cần vun đắp chứ không phải định mệnh): "Liêm Trinh Tham Lang / Liêm Trinh Phá Quân tại cung Phu Thê, bất kể nam mệnh hay nữ mệnh, không sinh ly thì tử biệt; Liêm Trinh Thất Sát — chôn thây giữa đường; Liêm Trinh Phá Quân — làm mồ giữa nước"',
   },
   '天府': {
-    summary: '善曜，主生离不死别，感情平稳但平淡',
-    good: '见禄存或化禄：财禄双全，感情稳定；三方无煞：夫妻平静和谐',
-    bad: '辅弼单星：易有第二次婚姻；遇四煞：感情漠然，生离概率增加',
-    spouse_traits: '配偶温文尔雅，兴趣广泛，守财有原则，工作能力强，但偏保守',
-    timing: '男命配偶年长，女命配偶年少；感情稳定但需主动经营',
+    summary: 'Thiện diệu, tình cảm bình ổn nhưng hơi nhạt; nếu có trắc trở thì thiên về xa cách hơn là biến cố lớn',
+    good: 'Gặp Lộc Tồn hoặc Hóa Lộc: tiền tài và lộc vẹn toàn, tình cảm ổn định; tam phương không có sát: vợ chồng yên hòa',
+    bad: 'Phụ Bật đơn tinh: dễ có hôn nhân lần hai; gặp tứ sát: tình cảm lạnh nhạt, dễ xa cách hơn',
+    spouse_traits: 'Người phối ngẫu nho nhã, sở thích rộng, giữ của có nguyên tắc, năng lực làm việc mạnh nhưng thiên về bảo thủ',
+    timing: 'Không ràng buộc đặc biệt về tuổi tác (quy ước theo giới trong sách cũ không áp dụng); tình cảm ổn định nhưng cần chủ động vun đắp',
   },
   '太阴': {
-    summary: '喜清秀温柔配偶；落陷加煞则感情多变',
-    good: '庙旺（子至午）见吉：配偶秀气有成就，男命妻美；女命：自身秀美有气质',
-    bad: '落陷（未至亥）：感情易变，配偶健康欠佳；化忌（男命尤忌）：婆媳不和，妻子与母亲必起冲突；遇火铃：感情重大变故',
-    spouse_traits: '配偶温柔秀气，细腻敏感，重感情，但有时情绪化',
-    timing: '无特定约束，但落陷时宜晚婚',
-    ni_quote: '男人的命，最怕太阴化忌，婆媳不和，太太跟妈妈一定不和的',
+    summary: 'Ưa người phối ngẫu thanh tú dịu dàng; lạc hãm gặp sát thì tình cảm đa đoan',
+    good: 'Miếu vượng (Tý đến Ngọ) gặp cát: người phối ngẫu thanh tú, dịu dàng, có thành tựu (cổ thư viết: nam mệnh vợ đẹp; nữ mệnh bản thân xinh đẹp có khí chất)',
+    bad: 'Lạc hãm (Mùi đến Hợi): tình cảm dễ đổi, người phối ngẫu sức khỏe kém; Hóa Kỵ (cổ thư đặc biệt lưu ý với nam mệnh): dễ bất hòa giữa người phối ngẫu với mẹ hoặc gia đình mình (quan hệ mẹ chồng nàng dâu), cần khéo điều hòa; gặp Hỏa Linh: tình cảm dễ có biến động lớn',
+    spouse_traits: 'Người phối ngẫu dịu dàng thanh tú, tinh tế nhạy cảm, trọng tình cảm, nhưng đôi khi hay cảm tính',
+    timing: 'Không có ràng buộc đặc biệt, nhưng khi lạc hãm nên kết hôn muộn',
+    ni_quote: 'Theo quan điểm Nghê sư: "Mệnh đàn ông, sợ nhất Thái Âm hóa Kỵ, mẹ chồng nàng dâu bất hòa, vợ với mẹ nhất định không hợp nhau" (diễn giải mềm: cần khéo cân bằng giữa người phối ngẫu và mẹ)',
   },
   '贪狼': {
-    summary: '桃花最旺，婚姻不稳，外遇风险高',
-    good: '化禄：配偶才艺佳，风情万种，感情甜蜜（但外遇风险不减）；遇化科：减少外遇',
-    bad: '化忌：多二次婚姻；紫微贪狼（卯酉）：配偶多外出，有外遇之兆；遇四煞：必生离；午宫贪狼（武官星）：反主武职配偶，较稳定',
-    spouse_traits: '配偶才艺超群，社交能力强，异性缘极好，但欲望旺盛，难以约束',
-    timing: '早婚感情多变，宜晚婚；婚前务必了解对方异性关系',
-    ni_quote: '贪狼除了指桃花星，也指酒色财气赌，统统在贪狼里面；贪狼在午宫是武官星，不要随便批桃花',
+    summary: 'Đào hoa vượng nhất, hôn nhân dễ biến động, nhiều cám dỗ tình cảm nên cần chú trọng sự thủy chung và tin cậy',
+    good: 'Hóa Lộc: người phối ngẫu tài nghệ giỏi, phong tình vạn chủng, tình cảm ngọt ngào (nhưng cám dỗ bên ngoài vẫn còn); gặp Hóa Khoa: nhẹ bớt cám dỗ',
+    bad: 'Hóa Kỵ: nhiều hôn nhân lần hai; Tử Vi Tham Lang (Mão Dậu): người phối ngẫu hay đi xa, dễ nảy sinh nghi ngờ hoặc cám dỗ ngoài quan hệ; gặp tứ sát: dễ xa cách; Tham Lang cung Ngọ (võ quan tinh): lại chủ người phối ngẫu làm võ chức, khá ổn định',
+    spouse_traits: 'Người phối ngẫu tài nghệ xuất chúng, giao tiếp giỏi, duyên với người khác giới cực tốt, nhưng dục vọng mạnh, khó ràng buộc',
+    timing: 'Kết hôn sớm thì tình cảm nhiều biến động, nên kết hôn muộn; trước hôn nhân nên tìm hiểu kỹ và trao đổi cởi mở về các mối quan hệ của nhau',
+    ni_quote: 'Tham Lang ngoài việc chỉ sao đào hoa, còn chỉ rượu, sắc, tài, khí, cờ bạc, tất cả đều nằm trong Tham Lang; Tham Lang ở cung Ngọ là võ quan tinh, đừng tùy tiện luận là đào hoa',
   },
   '巨门': {
-    summary: '口舌是非多，夫妻易争吵，需太阳化解',
-    good: '太阳庙旺相会：反主婚姻和美，口才化为沟通利器；化禄：妻子贤能，财路因妻而开',
-    bad: '化忌：配偶爱唠叨，是非不断；陀罗同度：夫妻自寻烦恼；独守无吉：感情压抑，深层矛盾多',
-    spouse_traits: '配偶口才好，嫉妒心强，在乎面子，有时过于挑剔，但内心深情',
-    timing: '无特定约束，但需做好长期沟通磨合的心理准备',
+    summary: 'Nhiều khẩu thiệt thị phi, vợ chồng dễ cãi vã, cần Thái Dương hóa giải',
+    good: 'Hội Thái Dương miếu vượng: lại chủ hôn nhân hòa mỹ, tài ăn nói trở thành công cụ giao tiếp; Hóa Lộc: vợ hiền năng, đường tài lộc nhờ vợ mà mở',
+    bad: 'Hóa Kỵ: người phối ngẫu hay cằn nhằn, thị phi không dứt; đồng độ Đà La: vợ chồng tự chuốc phiền não; độc thủ không cát: tình cảm bị đè nén, mâu thuẫn sâu kín nhiều',
+    spouse_traits: 'Người phối ngẫu ăn nói giỏi, tính hay ghen, coi trọng thể diện, đôi khi quá xét nét, nhưng trong lòng sâu nặng tình cảm',
+    timing: 'Không có ràng buộc đặc biệt, nhưng cần chuẩn bị tâm lý cho quá trình giao tiếp và mài giũa lâu dài',
   },
   '天相': {
-    summary: '"亲上加亲"良缘，夫唱妇随，合作型婚姻',
-    good: '见辅弼双全：感情忠诚，婚姻稳固；配偶正直踏实；天相三合见禄：财禄可期',
-    bad: '辅弼单星：可能预示再婚；遇煞多：感情中压抑委屈，不善表达',
-    spouse_traits: '配偶正直踏实，守信用，不喜欢冲突，善于协调，是绝佳的生活伴侣',
-    timing: '多为同学、同事、街坊等熟识关系发展，宜夫妻合作共事',
+    summary: 'Lương duyên "thân càng thêm thân", phu xướng phụ tùy, hôn nhân kiểu hợp tác',
+    good: 'Gặp Phụ Bật song toàn: tình cảm trung thành, hôn nhân vững chắc; người phối ngẫu ngay thẳng thực tại; Thiên Tướng tam hợp gặp Lộc: tài lộc có thể kỳ vọng',
+    bad: 'Phụ Bật đơn tinh: có thể báo hiệu tái hôn; gặp nhiều sát: trong tình cảm bị đè nén ấm ức, không giỏi bày tỏ',
+    spouse_traits: 'Người phối ngẫu ngay thẳng thực tại, giữ chữ tín, không thích xung đột, giỏi điều hòa, là bạn đời tuyệt vời',
+    timing: 'Phần nhiều phát triển từ quan hệ quen biết như bạn học, đồng nghiệp, hàng xóm; nên vợ chồng cùng hợp tác làm việc',
   },
   '天梁': {
-    summary: '喜责任感强或年纪较长的配偶，婚前多波折',
-    good: '见禄：配偶有福德，感情踏实；三合方有吉：感情经营稳重理智',
-    bad: '化忌或见煞：爱唠叨，强势说服，感情疏离；天梁配天马：夫妻因环境分散；婚前易初恋失败',
-    spouse_traits: '配偶责任感强���稳重老成，善讲道理，但偶有说教倾向',
-    timing: '婚前多波折是常态，一旦结婚反而稳固；无煞婚后情缘更深',
+    summary: 'Ưa người phối ngẫu có trách nhiệm cao hoặc lớn tuổi hơn, trước hôn nhân nhiều trắc trở',
+    good: 'Gặp Lộc: người phối ngẫu có phúc đức, tình cảm thực tại; tam hợp phương có cát: vun đắp tình cảm vững vàng, lý trí',
+    bad: 'Hóa Kỵ hoặc gặp sát: hay cằn nhằn, cưỡng ép thuyết phục, tình cảm xa cách; Thiên Lương đi với Thiên Mã: vợ chồng vì hoàn cảnh mà phân tán; trước hôn nhân dễ thất bại mối tình đầu',
+    spouse_traits: 'Người phối ngẫu có trách nhiệm cao, điềm đạm chín chắn, giỏi nói lý lẽ, nhưng thỉnh thoảng có khuynh hướng giảng đạo',
+    timing: 'Trước hôn nhân nhiều trắc trở là chuyện thường, một khi kết hôn lại vững chắc; không có sát thì sau hôn nhân tình duyên càng sâu',
   },
   '七杀': {
-    summary: '"鸳衾半冷"——聚少离多，宜晚婚30岁后',
-    good: '庙旺（寅申宫）：配偶虽刚强但忠诚，一旦投入则全力付出；化禄相助：减轻孤克',
-    bad: '遇煞：感情表面和谐内心不满，男命主二娶；女命宜偏房继室；卯酉宫（武曲七杀）：婚姻运最差',
-    spouse_traits: '配偶刚强孤僻，一见钟情快，离开也快，恋爱冷热均快',
-    timing: '一律宜晚婚，30岁后婚姻较稳固；早婚多刑克',
-    ni_quote: '七杀居夫妇而鸳衾半冷（古赋）；如果你娶个太太是七杀入命，那你就差不多毁了一半了，很累啊，草木皆兵',
+    summary: '"Uyên khâm bán lãnh" (chăn uyên ương lạnh một nửa) — hay xa cách, nên kết hôn muộn hơn',
+    good: 'Miếu vượng (cung Dần Thân): người phối ngẫu tuy cương cường nhưng trung thành, một khi đã dấn thân thì dốc toàn lực; Hóa Lộc tương trợ: giảm bớt cô khắc',
+    bad: 'Gặp sát: bề ngoài tình cảm hòa thuận, trong lòng bất mãn, dễ có hôn nhân lần hai (các quy ước cũ về vợ lẽ, vợ kế là quan niệm lỗi thời, không áp dụng); cung Mão Dậu (Vũ Khúc Thất Sát): hôn nhân nhiều thử thách nhất',
+    spouse_traits: 'Người phối ngẫu cương cường, cô độc, nhất kiến chung tình nhanh, rời đi cũng nhanh, yêu nóng lạnh đều nhanh',
+    timing: 'Đều thiên về kết hôn muộn hơn, khi tâm tính đã chín chắn thì hôn nhân khá vững; kết hôn quá sớm dễ nhiều va chạm (mốc "sau 30 tuổi" là quan niệm cũ, chỉ để tham khảo)',
+    ni_quote: 'Thất Sát cư phu thê mà uyên khâm bán lãnh (cổ phú). Theo quan điểm Nghê sư: "nếu anh cưới người vợ có Thất Sát nhập mệnh thì coi như hỏng một nửa, rất mệt, cỏ cây đều là binh lính" (lời nói cường điệu; diễn giải mềm: người phối ngẫu cương cường, hai bên cần biết nhường nhịn và giữ ranh giới rõ ràng)',
   },
   '破军': {
-    summary: '婚姻破耗之星，无人出其右，追求无约束感情',
-    good: '化禄：破而后立，感情历经波折反而能走到最后；英星入庙：配偶英挺有个性',
-    bad: '化忌：破坏殆尽，多一婚或不婚；紫微破军（丑未）：不加煞亦克，加煞必离；与廉贞：水中做坟墓；中年后有分床分居之象',
-    spouse_traits: '配偶追求自由，不喜约束，勇于突破，但婚姻观念薄弱，一生变动大',
-    timing: '婚前易一见钟情或草率结婚，宜拉长相处时间再做决定',
-    ni_quote: '廉贞破军在夫妻宫，水中做坟墓；破军是婚姻破坏力最强的星',
+    summary: 'Sao có sức biến động mạnh nhất với hôn nhân, theo đuổi tình cảm tự do không ràng buộc',
+    good: 'Hóa Lộc: phá rồi mới lập, tình cảm trải qua trắc trở lại có thể đi đến cuối cùng; Anh tinh nhập miếu: người phối ngẫu anh tuấn có cá tính',
+    bad: 'Hóa Kỵ: biến động mạnh, dễ có thêm một mối quan hệ khác hoặc chọn không kết hôn; Tử Vi Phá Quân (Sửu Mùi): dù không gặp sát cũng nhiều va chạm, gặp sát thì dễ xa cách; với Liêm Trinh: tình cảm dễ tổn hao (hình tượng "làm mồ giữa nước" của cổ thư); sau trung niên có xu hướng mỗi người một không gian riêng',
+    spouse_traits: 'Người phối ngẫu theo đuổi tự do, không thích ràng buộc, dám đột phá, nhưng quan niệm hôn nhân mỏng, cả đời biến động nhiều',
+    timing: 'Trước hôn nhân dễ nhất kiến chung tình hoặc kết hôn vội vàng, nên kéo dài thời gian tìm hiểu rồi hãy quyết định',
+    ni_quote: 'Theo quan điểm Nghê sư: "Liêm Trinh Phá Quân tại cung Phu Thê, làm mồ giữa nước; Phá Quân là sao có sức phá hoại hôn nhân mạnh nhất" (diễn giải mềm: tổ hợp nhiều biến động, cần nhiều kiên nhẫn và cam kết)',
   },
 };
 
-// ─── 四化在夫妻宫的完整断语 ──────────��─────────────────────
+// ─── Đoán ngữ đầy đủ của Tứ Hóa tại cung Phu Thê ──────────────────────
 
 export const SIHUA_IN_FUQI_GU = {
-  '化禄': '与配偶有先天缘分，配偶个性乐观，婚后感情更好，配偶越来越会赚钱，缘分深厚；自化禄则财来财去，感情有但难守',
-  '化权': '婚姻多为主动争取而来，配偶掌握决策权，大部分事情配偶自行裁决，需学会放手；争取型婚姻，越强求越难得',
-  '化科': '视为小禄，能与配偶和谐相处，有贵人缘，利于恋爱结婚；科在夫妻主配偶有名声或专业技能',
-  '化忌': '欠下婚姻债务，早婚早离，建议晚婚或不婚；配偶对本人有怨言；化忌冲夫妻宫尤凶——生离死别之兆',
+  '化禄': 'Có duyên phận bẩm sinh với người phối ngẫu, người phối ngẫu tính lạc quan, sau hôn nhân tình cảm càng tốt, người phối ngẫu ngày càng biết kiếm tiền, duyên phận sâu đậm; tự hóa Lộc thì tiền đến tiền đi, tình cảm có nhưng khó giữ',
+  '化权': 'Hôn nhân phần nhiều do chủ động tranh thủ mà có, người phối ngẫu nắm quyền quyết định, phần lớn việc do người phối ngẫu tự quyết, cần học cách buông tay; hôn nhân kiểu tranh thủ, càng cưỡng cầu càng khó được',
+  '化科': 'Xem như tiểu Lộc, có thể hòa thuận với người phối ngẫu, có duyên quý nhân, lợi cho yêu đương kết hôn; Khoa ở cung Phu Thê chủ người phối ngẫu có danh tiếng hoặc kỹ năng chuyên môn',
+  '化忌': 'Duyên nợ nhiều thử thách trong hôn nhân; kết hôn quá sớm dễ gặp trắc trở nên cân nhắc kết hôn muộn hơn, hoặc không kết hôn nếu thấy phù hợp; người phối ngẫu có thể có điều trách móc hay kỳ vọng với bản thân, cần trao đổi cởi mở; Hóa Kỵ xung cung Phu Thê thì thử thách nặng hơn, dễ xa cách hoặc khủng hoảng nên càng cần chú ý vun đắp',
 };
 
-// ─── 合盘核心方法论 ─────────────────────────────────────────
+// ─── Phương pháp luận cốt lõi của hợp bàn ─────────────────────────────────────────
 
 export const HEMING_METHODOLOGY = `
-## 合盘分析核心框架（倪海厦体系 + 《紫微斗数全书》综合）
+## Khung phân tích cốt lõi của hợp bàn (hệ thống Nghê Hải Hạ + tổng hợp «Tử Vi Đẩu Số Toàn Thư»; các nhận định cổ thư bên dưới là xu hướng cần lưu ý, không phải phán quyết)
 
-### 一、双宫联参原则（倪海厦最重要的婚姻断法）
+### Một. Nguyên tắc song cung tham chiếu (cách đoán hôn nhân quan trọng nhất của Nghê Hải Hạ)
 
-**核心口诀：「看婚姻，光看夫妻宫，大错特错，一定要同时看福德宫。」**
+**Khẩu quyết cốt lõi: "Xem hôn nhân mà chỉ xem cung Phu Thê là sai lớn, nhất định phải xem đồng thời cung Phúc Đức."**
 
-- **夫妻宫**：看配偶的星性、外形、性格、互动模式
-- **福德宫**：代表夫妻深层感情、婚姻能否长久
-- **倪师案例**：“有人夫妻宫很好，福德宫很烂，散！夫妻要散。”
+- **Cung Phu Thê**: xem tinh tính, ngoại hình, tính cách của người phối ngẫu và mô thức tương tác
+- **Cung Phúc Đức**: đại diện tình cảm sâu tầng của vợ chồng, hôn nhân có bền lâu hay không
+- **Án lệ của Nghê sư**: "Có người cung Phu Thê rất tốt, cung Phúc Đức rất tệ, tan! Vợ chồng sẽ tan." (theo quan điểm Nghê sư; diễn giải mềm: nếu nền tảng tình cảm sâu tầng yếu thì dù bề ngoài hợp vẫn dễ rạn nứt, cần chú ý vun đắp chứ không phải định mệnh)
 
-**因此合盘时必须同时分析双方的：命宫 + 夫妻宫 + 福德宫**
-
----
-
-### 二、天作之合的判断标准
-
-**最高级匹配（天作之合）**：
-- 甲方夫妻宫主星 = 乙方命宫主星
-- 乙方夫妻宫主星 = 甲方命宫主星
-- 两者互相对应，则为命中注定的一对
-
-**次级良配**：
-- 一方夫妻宫主星 = 对方命宫主星（单向对应）
-- 双方命宫星性五行相生（如木命配土命、土命配水命）
-- 双方大限同走旺运
-
-**凶兆组合**：
-- 双方互相化忌冲对方命宫（互为冤家）
-- 一方化忌飞入另一方夫妻宫（带给对方婚姻伤害）
-- 双方夫妻宫皆有重煞无吉星
+**Vì vậy, khi hợp bàn bắt buộc phân tích đồng thời cho cả hai bên: cung Mệnh + cung Phu Thê + cung Phúc Đức**
 
 ---
 
-### 三、完整合盘五步法
+### Hai. Tiêu chuẩn phán đoán "thiên tác chi hợp"
 
-**第一步：评估双方命格基础**
-- 双方命宫格局是否般配（同类型 or 互补型）
-- 重点看：命宫 + 身宫 + 福德宫的星性搭配
-- 警戒：双方皆为杀破狼格（两虎相争）；或一强一弱过度悬殊
+**Xứng đôi cấp cao nhất (thiên tác chi hợp)**:
+- Chủ tinh cung Phu Thê của bên A = chủ tinh cung Mệnh của bên B
+- Chủ tinh cung Phu Thê của bên B = chủ tinh cung Mệnh của bên A
+- Hai bên tương ứng lẫn nhau thì rất hiếm gặp, được xem là mức xứng đôi cao nhất; dù vậy vẫn cần cả hai cùng vun đắp
 
-**第二步：夫妻宫互参**
-- 甲方夫妻宫主星 → 是否对应乙方命宫/三合方星？
-- 乙方夫妻宫主星 → 是否对应甲方命宫/三合方星？
-- 双方夫妻宫各自的四化状态（化禄/化忌影响最大）
+**Lương duyên cấp kế**:
+- Chủ tinh cung Phu Thê của một bên = chủ tinh cung Mệnh của đối phương (tương ứng một chiều)
+- Ngũ hành tinh tính cung Mệnh của hai bên tương sinh (như mệnh Mộc hợp mệnh Thổ, mệnh Thổ hợp mệnh Thủy)
+- Đại hạn của hai bên cùng đi vào vận vượng
 
-**第三步：太阳太阴星象分析**
-- 女命：太阳代表丈夫；太阳庙旺=旺夫，落陷化忌=克夫
-- 男命：太阴代表妻子；太阴庙旺=妻美贤，化忌=婆媳不和
-- 这两颗星在双方命盘中的状态，直接影响婚姻质量
-
-**第四步：四化飞化互参（高级技法）**
-- 甲方生年干 → 找到四化星 → 这些星落在乙方命盘哪个宫位
-  - 化禄飞入乙方命宫/财帛宫：对乙方有正向帮助
-  - 化忌飞入乙方夫妻宫：带给乙方婚姻伤害
-  - 化忌飞入乙方命宫：自身给对方带来压力
-- 乙方生年干 → 反向飞化分析甲方
-- 形成”飞化互参“，判断双向的”缘分类型”
-
-**第五步：大限同步分析**
-- 双方当前大限是否同走旺运：俱旺=最佳时机，俱衰=共同挑战
-- 一方旺一方衰：需有意识平衡双方状态
-- 流年三合方桃花星聚集：当年结婚好时机
+**Tổ hợp hung triệu**:
+- Hai bên hóa Kỵ xung cung Mệnh của nhau (oan gia của nhau)
+- Một bên hóa Kỵ phi nhập cung Phu Thê của bên kia (gây tổn hại hôn nhân cho đối phương)
+- Cung Phu Thê của cả hai bên đều có trọng sát mà không có cát tinh
 
 ---
 
-### 四、缘分类型判断
+### Ba. Phương pháp năm bước hợp bàn đầy đủ
 
-| 化缘类型 | 特征 |
+**Bước một: đánh giá nền tảng mệnh cách của hai bên**
+- Cách cục cung Mệnh của hai bên có xứng đôi không (cùng loại hay bổ sung)
+- Trọng điểm xem: sự phối hợp tinh tính của cung Mệnh + cung Thân + cung Phúc Đức
+- Cần lưu ý: cả hai bên đều là cách Sát Phá Lang (hai hổ tranh nhau); hoặc một mạnh một yếu chênh lệch quá lớn
+
+**Bước hai: tham chiếu chéo cung Phu Thê**
+- Chủ tinh cung Phu Thê của bên A → có tương ứng với sao cung Mệnh/tam hợp phương của bên B không?
+- Chủ tinh cung Phu Thê của bên B → có tương ứng với sao cung Mệnh/tam hợp phương của bên A không?
+- Trạng thái Tứ Hóa của cung Phu Thê mỗi bên (Hóa Lộc/Hóa Kỵ ảnh hưởng lớn nhất)
+
+**Bước ba: phân tích tinh tượng Thái Dương Thái Âm**
+- Quy ước cổ thư: nữ mệnh lấy Thái Dương đại diện chồng, nam mệnh lấy Thái Âm đại diện vợ. Khi luận, áp theo vai trò trong quan hệ chứ không theo giới tính (hai người cùng giới vẫn luận bình thường): Thái Dương ứng với người nâng đỡ, chủ động đảm đương; Thái Âm ứng với người chăm sóc, nuôi dưỡng
+- Thái Dương miếu vượng = nâng đỡ người phối ngẫu; lạc hãm hóa Kỵ = dễ gây áp lực, thử thách (cổ thư gọi là khắc phu)
+- Thái Âm miếu vượng = người phối ngẫu thanh tú, hiền hòa; hóa Kỵ = dễ bất hòa giữa người phối ngẫu và mẹ hoặc gia đình (mẹ chồng nàng dâu), cần khéo điều hòa
+- Trạng thái của hai sao này trong bàn của hai bên ảnh hưởng trực tiếp đến chất lượng hôn nhân
+
+**Bước bốn: tham chiếu chéo phi hóa Tứ Hóa (kỹ thuật cao cấp)**
+- Thiên can năm sinh của bên A → tìm các sao Tứ Hóa → các sao này rơi vào cung nào trong bàn bên B
+  - Hóa Lộc phi nhập cung Mệnh/cung Tài Bạch của bên B: có trợ giúp tích cực cho bên B
+  - Hóa Kỵ phi nhập cung Phu Thê của bên B: gây tổn hại hôn nhân cho bên B
+  - Hóa Kỵ phi nhập cung Mệnh của bên B: bản thân gây áp lực cho đối phương
+- Thiên can năm sinh của bên B → phân tích ngược chiều cho bên A
+- Hình thành "phi hóa hỗ tham", phán đoán "loại duyên phận" hai chiều
+
+**Bước năm: phân tích đồng bộ đại hạn**
+- Đại hạn hiện tại của hai bên có cùng đi vào vận vượng không: cùng vượng = thời cơ tốt nhất, cùng suy = cùng đối mặt thử thách
+- Một bên vượng một bên suy: cần có ý thức cân bằng trạng thái hai bên
+- Tam hợp phương lưu niên có đào hoa tinh tụ tập: năm đó là thời cơ kết hôn tốt
+
+---
+
+### Bốn. Phán đoán loại duyên phận
+
+| Loại hóa duyên | Đặc trưng |
 |---------|------|
-| 化禄引动 | 正缘、真爱，感情甜蜜顺遂 |
-| 化权引动 | 主动争取的感情，有张力，有主导方 |
-| 化科引动 | 和谐相处的缘分，互相尊重，白头偕老型 |
-| 化忌引动 | 逆缘/冤家，彼此折磨但难以分离，需修行方可化解 |
-| 双方互化忌 | “冤家路窄“型，感情强烈但痛苦并存，前世欠债型 |
+| Hóa Lộc dẫn động | Chính duyên, tình yêu đích thực, tình cảm ngọt ngào suôn sẻ |
+| Hóa Quyền dẫn động | Tình cảm chủ động tranh thủ, có sức căng, có bên làm chủ |
+| Hóa Khoa dẫn động | Duyên phận hòa thuận, tôn trọng lẫn nhau, kiểu bách niên giai lão |
+| Hóa Kỵ dẫn động | Nghịch duyên/oan gia, dày vò nhau nhưng khó chia lìa, cần tu hành mới hóa giải được |
+| Hai bên cùng hóa Kỵ lẫn nhau | Kiểu "oan gia ngõ hẹp", tình cảm mãnh liệt nhưng đau khổ song hành, kiểu nợ kiếp trước |
 
 ---
 
-### 五、婚期判断三层法
+### Năm. Phương pháp ba tầng phán đoán thời điểm kết hôn
 
-**第一层：本命盘格局**
-- 夫妻宫无煞：宜早婚
-- 夫妻宫有煞无吉：宜晚婚（男30以上，女27以上）
-- 武曲、廉贞、七杀、破军在夫妻宫：一律建议晚婚
+**Tầng một: cách cục bản mệnh bàn**
+- Cung Phu Thê không có sát: nên kết hôn sớm
+- Cung Phu Thê có sát không có cát: nên kết hôn muộn hơn, khi đã chín chắn (các mốc tuổi theo giới trong sách cũ như nam từ 30, nữ từ 27 là quan niệm lỗi thời, không áp dụng)
+- Vũ Khúc, Liêm Trinh, Thất Sát, Phá Quân tại cung Phu Thê: đều thiên về kết hôn muộn hơn
 
-**第二层：大限**
-- 大限夫妻宫吉星多：该十年有结婚机会
-- 大限夫妻宫化忌：该十年感情受阻
+**Tầng hai: đại hạn**
+- Cung Phu Thê của đại hạn nhiều cát tinh: mười năm đó có cơ hội kết hôn
+- Cung Phu Thê của đại hạn hóa Kỵ: mười năm đó tình cảm bị cản trở
 
-**第三层：流年**
-- 红鸾、天喜入命宫或夫妻宫：该年婚恋有动
-- 流年宫位落到夫妻宫：该年婚姻是重点
-- 流年三合方桃花星汇集：该年感情机遇多
+**Tầng ba: lưu niên**
+- Hồng Loan, Thiên Hỷ nhập cung Mệnh hoặc cung Phu Thê: năm đó hôn luyến có động
+- Cung vị lưu niên rơi vào cung Phu Thê: năm đó hôn nhân là trọng điểm
+- Tam hợp phương lưu niên đào hoa tinh hội tụ: năm đó nhiều cơ duyên tình cảm
 
 ---
 
-### 六、各宫位结婚情形
+### Sáu. Tình hình kết hôn theo từng cung vị
 
-| 流年宫位 | 结婚情形 |
+| Cung vị lưu niên | Tình hình kết hôn |
 |---------|---------|
-| 夫妻宫 | 正常感情发展结婚 |
-| 命宫 | 自己主动出击结婚 |
-| 子女宫 | 奉子成婚（先上车后补票） |
-| 田宅宫 | 因家庭、房产缘故结婚 |
-| 父母宫 | 奉父母之命，经长辈介绍 |
+| Cung Phu Thê | Tình cảm phát triển bình thường rồi kết hôn |
+| Cung Mệnh | Tự mình chủ động ra tay để kết hôn |
+| Cung Tử Nữ | Kết hôn vì có con (lên xe trước bù vé sau) |
+| Cung Điền Trạch | Kết hôn vì lý do gia đình, nhà cửa |
+| Cung Phụ Mẫu | Vâng lệnh cha mẹ, do bậc trưởng bối giới thiệu |
 
 ---
 
-### 七、克夫/克妻的具体标志
+### Bảy. Dấu hiệu cụ thể của khắc phu/khắc thê
 
-**克夫命（非传统含义）倪师定义**：
-> “克夫的女孩子，就是太太在前面走，先生在后面满头大汗提着大包小包付钱，好不容易等到车，先生还要帮太太开门。这叫克夫。”
-> “旺夫，一个太太完全让先生没有后顾之忧。”
+**Mệnh khắc phu (không phải nghĩa truyền thống), định nghĩa của Nghê sư**:
+> "Cô gái khắc chồng, là người vợ đi phía trước, người chồng theo sau đầu đầy mồ hôi xách đủ thứ túi lớn túi nhỏ trả tiền, khó khăn lắm mới đợi được xe, chồng còn phải mở cửa cho vợ. Đó gọi là khắc phu."
+> "Vượng phu, là người vợ khiến chồng hoàn toàn không phải lo lắng gì phía sau."
 
-**具体标志**：
-- 夫妻宫廉贞+贪狼/破军/七杀（三凶组合）
-- 太阳落陷化忌（女命）
-- 太阴化忌（男命）
-- 夫妻宫四煞齐聚无吉星
-- 寡宿孤辰入命宫或夫妻宫
-- 福德宫破军陷落 + 廉贞平（水中做冢格）
-
----
-
-### 八、事业合作合盘判断
-
-**主要参考宫位**：
-- 官禄宫：双方事业宫星性是否兼容
-- 兄弟宫（仆役宫）：代表合伙关系
-- 福德宫：能否同甘共苦
-
-**事业合作吉象**：
-- 双方命宫互补（一谋一行）
-- 一方官禄宫化禄飞入另一方官禄宫
-- 兄弟宫有禄存无化忌冲
-
-**事业合作凶象**：
-- 双方化忌互冲官禄宫
-- 对方命宫化忌飞入己方财帛宫（对方消耗自己钱财）
-- 巨门在兄弟/仆役宫：倪师：”巨门在朋友宫，代表跟朋友合伙会朋友变仇人”
+**Dấu hiệu cụ thể** (theo quy ước cổ thư, chỉ là xu hướng cần lưu ý):
+- Cung Phu Thê có Liêm Trinh + Tham Lang/Phá Quân/Thất Sát (tổ hợp tam hung)
+- Thái Dương lạc hãm hóa Kỵ (nữ mệnh)
+- Thái Âm hóa Kỵ (nam mệnh)
+- Cung Phu Thê tứ sát tụ đủ không có cát tinh
+- Quả Tú, Cô Thần nhập cung Mệnh hoặc cung Phu Thê
+- Phá Quân hãm tại cung Phúc Đức + Liêm Trinh bình (cách "làm mồ giữa nước")
 
 ---
 
-### 九、感情相位类型（命格兼容性速判）
+### Tám. Phán đoán hợp bàn hợp tác sự nghiệp
 
-| 双方组合 | 兼容性 | 说明 |
+**Cung vị tham chiếu chính**:
+- Cung Quan Lộc: tinh tính cung sự nghiệp của hai bên có tương hợp không
+- Cung Huynh Đệ và cung Giao Hữu (Nô Bộc): đại diện quan hệ hợp tác, hùn hạp; xem riêng từng cung rồi đối chiếu
+- Cung Phúc Đức: có thể đồng cam cộng khổ không
+
+**Cát tượng hợp tác sự nghiệp**:
+- Cung Mệnh của hai bên bổ sung nhau (một người mưu một người hành)
+- Hóa Lộc của cung Quan Lộc một bên phi nhập cung Quan Lộc của bên kia
+- Cung Huynh Đệ có Lộc Tồn, không có Hóa Kỵ xung
+
+**Hung tượng hợp tác sự nghiệp**:
+- Hóa Kỵ của hai bên xung nhau vào cung Quan Lộc
+- Hóa Kỵ cung Mệnh của đối phương phi nhập cung Tài Bạch của mình (đối phương tiêu hao tiền của mình)
+- Cự Môn tại cung Huynh Đệ/cung Giao Hữu: Nghê sư: "Cự Môn ở cung bạn bè, đại diện hợp tác với bạn bè thì bạn bè thành kẻ thù"
+
+---
+
+### Chín. Các loại tương quan tình cảm (đoán nhanh tính tương hợp của mệnh cách)
+
+| Tổ hợp hai bên | Tính tương hợp | Giải thích |
 |---------|-------|------|
-| 紫微 + 天府 | ★★★★★ | 帝星遇财库，相互成就，最稳定 |
-| 天相 + 任何星 | ★★★★ | 印星佐才，天相适应性强 |
-| 天梁 + 天同 | ★★★★ | 老成与温和互补，白头偕老型 |
-| 太阳 + 太阴 | ★★★★ | 日月并明，经典互补，阴阳调和 |
-| 七杀 + 七杀 | ★★ | 两虎相争，火花大，矛盾多 |
-| 破军 + 破军 | ★★ | 双破，彼此破坏，婚姻不稳 |
-| 廉贞 + 七杀/破军 | ★ | 三凶组合之二，生离死别风险最高 |
-| 杀破狼 + 机月同梁 | ★★★ | 动静互补，但需磨合，一方开拓一方守成 |
-| 紫破 + 廉府 | ★★★★ | 格局相当，互相吸引 |
-| 武曲 + 天同 | ★★★ | 刚柔互济，武曲收敛遇天同温和，能互补 |
+| Tử Vi + Thiên Phủ | ★★★★★ | Đế tinh gặp tài khố, thành toàn lẫn nhau, ổn định nhất |
+| Thiên Tướng + sao bất kỳ | ★★★★ | Ấn tinh tá tài, Thiên Tướng thích ứng mạnh |
+| Thiên Lương + Thiên Đồng | ★★★★ | Chín chắn và ôn hòa bổ sung nhau, kiểu bách niên giai lão |
+| Thái Dương + Thái Âm | ★★★★ | Nhật nguyệt tịnh minh, bổ sung kinh điển, âm dương điều hòa |
+| Thất Sát + Thất Sát | ★★ | Hai hổ tranh nhau, tia lửa lớn, mâu thuẫn nhiều |
+| Phá Quân + Phá Quân | ★★ | Song phá, phá hoại lẫn nhau, hôn nhân bất ổn |
+| Liêm Trinh + Thất Sát/Phá Quân | ★ | Hai trong tổ hợp tam hung, nhiều thử thách nhất, cần rất nhiều nỗ lực vun đắp |
+| Sát Phá Lang + Cơ Nguyệt Đồng Lương | ★★★ | Động tĩnh bổ sung, nhưng cần mài giũa, một bên khai phá một bên thủ thành |
+| Tử Phá + Liêm Phủ | ★★★★ | Cách cục tương đương, hấp dẫn lẫn nhau |
+| Vũ Khúc + Thiên Đồng | ★★★ | Cương nhu tương tế, Vũ Khúc thu liễm gặp Thiên Đồng ôn hòa, có thể bổ sung |
 
 ---
 
-### 十、倪海厦合盘核心名言汇总
+### Mười. Tổng hợp danh ngôn cốt lõi về hợp bàn của Nghê Hải Hạ
 
-1. **“看婚姻，光看夫妻宫，大错特错，一定要同时看福德宫。”**
-2. **“廉贞贪狼/廉贞破军在夫妻宫，不管男命女命，非生离即死别。”**
-3. **“廉贞七杀——半路埋尸；廉贞破军——水中做冢；廉贞贪狼——横夭夭折。”**
-4. **“太阳化忌，上不见父，下不见子，中不见夫。“（女命那十年配偶有重大灾难）**
-5. **“男人的命，最怕太阴化忌，婆媳不和，太太跟妈妈一定不和。”**
-6. **“旺夫，一个太太完全让先��没有后顾之忧；克夫是感情太好，完全以对方为主。”**
-7. **“巨门在朋友宫，跟朋友合伙会朋友变仇人。”**
-8. **“如果你娶个太太是七杀入命，那你差不多毁了一半了，很累啊，草木皆兵。”**
+(Các câu dưới đây là lời cổ thư/Nghê sư, nhiều câu mang giọng cảnh báo mạnh; khi diễn giải cho người dùng phải chuyển thành xu hướng và gợi ý vun đắp, không dùng như phán quyết.)
+
+1. **"Xem hôn nhân mà chỉ xem cung Phu Thê là sai lớn, nhất định phải xem đồng thời cung Phúc Đức."**
+2. **"Liêm Trinh Tham Lang/Liêm Trinh Phá Quân tại cung Phu Thê, bất kể nam mệnh hay nữ mệnh, không sinh ly thì tử biệt."** (theo quan điểm Nghê sư; hiểu mềm: tổ hợp nhiều thử thách, cần nhiều nỗ lực vun đắp)
+3. **"Liêm Trinh Thất Sát — chôn thây giữa đường; Liêm Trinh Phá Quân — làm mồ giữa nước."** Đây là hình tượng cảnh báo của cổ thư về mức độ thử thách của các tổ hợp Liêm Trinh tại cung Phu Thê, không phải dự đoán; nên diễn giải thành xu hướng nhiều thăng trầm cần vun đắp
+4. **"Thái Dương hóa Kỵ, trên không thấy cha, dưới không thấy con, giữa không thấy chồng."** (theo quan điểm Nghê sư, với nữ mệnh; hiểu mềm: mười năm đó người phối ngẫu dễ gặp thử thách lớn, cần đồng hành và phòng ngừa rủi ro)
+5. **"Mệnh đàn ông, sợ nhất Thái Âm hóa Kỵ, mẹ chồng nàng dâu bất hòa, vợ với mẹ nhất định không hợp nhau."** (hiểu mềm: cần khéo cân bằng giữa người phối ngẫu và mẹ)
+6. **"Vượng phu, là người vợ khiến chồng hoàn toàn không phải lo lắng gì phía sau; khắc phu là tình cảm quá tốt, hoàn toàn lấy đối phương làm chính."**
+7. **"Cự Môn ở cung bạn bè, hợp tác với bạn bè thì bạn bè thành kẻ thù."**
+8. **"Nếu anh cưới người vợ có Thất Sát nhập mệnh thì coi như hỏng một nửa, rất mệt, cỏ cây đều là binh lính."** (lời nói cường điệu; hiểu mềm: người phối ngẫu cương cường, cần biết nhường nhịn và giữ ranh giới rõ ràng)
 `;
 
-// ─── 婚姻判断辅助表 ───────────��─────────────────────────────
+// ─── Bảng phụ trợ phán đoán hôn nhân ─────────────────────────────────────────
 
 export const MARRIAGE_STARS_BRIEF: Record<string, string> = {
-  '红鸾': '婚恋正缘，入命身主动成婚；流年逢红鸾该年婚恋有动',
-  '天喜': '婚喜，与红鸾相互引动，主喜事到来',
-  '天姚': '才艺桃花，感情机遇；婚恋中遇天姚易有浪漫邂逅',
-  '咸池': '强力桃花，注意感情纷扰；遇贪狼则桃花最旺',
-  '孤辰': '孤克之星，男命入命宫主独立好，但入夫妻宫主缘浅',
-  '寡宿': '孤克之星，女命入命或夫妻宫，主婚姻不顺聚少离多',
-  '天哭': '孤克刑伤，入夫妻宫主配偶有重大灾祸',
-  '天虚': '空耗之星，入夫妻宫主感情虚耗',
-  '天巫': '晚婚遗产宗教；入夫妻宫主晚婚为吉，早婚多波折',
+  '红鸾': 'Chính duyên hôn luyến, nhập cung Mệnh/Thân thì chủ động kết hôn; lưu niên gặp Hồng Loan thì năm đó hôn luyến có động',
+  '天喜': 'Hôn hỷ, cùng Hồng Loan dẫn động lẫn nhau, chủ chuyện vui đến',
+  '天姚': 'Đào hoa tài nghệ, cơ duyên tình cảm; trong hôn luyến gặp Thiên Diêu dễ có cuộc gặp gỡ lãng mạn',
+  '咸池': 'Đào hoa mạnh, chú ý tình cảm rối ren; gặp Tham Lang thì đào hoa vượng nhất',
+  '孤辰': 'Sao cô độc (cổ thư thường gắn với nam mệnh), nhập cung Mệnh thì thiên về độc lập, nhập cung Phu Thê thì duyên có phần mỏng, cần chủ động gắn kết',
+  '寡宿': 'Sao cô độc (cổ thư thường gắn với nữ mệnh), nhập cung Mệnh hoặc cung Phu Thê thì hôn nhân kém thuận, ít gặp nhiều xa, cần chủ động gắn kết',
+  '天哭': 'Nhiều ưu sầu, nhập cung Phu Thê thì dễ có chuyện đáng lo về người phối ngẫu, cần quan tâm sức khỏe và tinh thần',
+  '天虚': 'Sao hao hư, nhập cung Phu Thê chủ tình cảm hư hao',
+  '天巫': 'Kết hôn muộn, di sản, tôn giáo; nhập cung Phu Thê thiên về kết hôn muộn thì thuận hơn, kết hôn sớm dễ nhiều trắc trở',
 };
 
 export const HEMING_SCORE_CRITERIA = {
-  '五星': '双方夫妻宫互映天作之合，四化相互补益，大限同走旺运，福德宫双吉',
-  '四星': '一方夫妻宫对应对方命宫，四化以禄科为主，感情基础扎实',
-  '三星': '命格相配但各有棱角，需磨合，长期来看稳定',
-  '二星': '夫妻宫各有煞星，化忌有冲，感情起伏大，需双方主动经营',
-  '一星': '凶星汇聚夫妻宫，或廉贞三凶组合，生离死别风险高',
+  '五星': 'Cung Phu Thê của hai bên chiếu nhau thành thiên tác chi hợp, Tứ Hóa bổ ích lẫn nhau, đại hạn cùng đi vào vận vượng, cung Phúc Đức hai bên đều cát',
+  '四星': 'Cung Phu Thê của một bên tương ứng cung Mệnh của đối phương, Tứ Hóa chủ yếu là Lộc Khoa, nền tảng tình cảm vững chắc',
+  '三星': 'Mệnh cách xứng đôi nhưng mỗi bên có góc cạnh, cần mài giũa, xét lâu dài thì ổn định',
+  '二星': 'Cung Phu Thê mỗi bên có sát tinh, Hóa Kỵ có xung, tình cảm thăng trầm lớn, cần hai bên chủ động vun đắp',
+  '一星': 'Hung tinh tụ hội cung Phu Thê, hoặc tổ hợp tam hung của Liêm Trinh, nhiều thử thách lớn, cần rất nhiều nỗ lực vun đắp và trao đổi cởi mở; điểm thấp chỉ là xu hướng chứ không phải kết luận',
 };

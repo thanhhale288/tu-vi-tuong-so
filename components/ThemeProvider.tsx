@@ -17,13 +17,16 @@ function getInitialTheme(): Theme {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  // Khởi tạo 'dark' giống bản SSR để hydrate không lệch (inline style của BirthForm/Home phụ thuộc theme);
+  // theme thật được đồng bộ ngay trong effect bên dưới.
+  const [theme, setTheme] = useState<Theme>('dark');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     const saved = localStorage.getItem('ziwei-theme') as Theme | null;
     if (saved === 'light' || saved === 'dark') setTheme(saved);
+    else setTheme(getInitialTheme());
   }, []);
 
   useEffect(() => {

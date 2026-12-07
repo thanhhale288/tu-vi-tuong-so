@@ -5,6 +5,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ALL_BOOKS, getChapter } from '@/lib/classics';
+import { UI_T } from '@/lib/i18n/vi-ui-t';
+import { bookTitleLabel, chapterTitleLabel, chapterSubtitleLabel } from '@/lib/i18n/vi-classics';
 
 export async function generateStaticParams() {
   return ALL_BOOKS.flatMap(b =>
@@ -17,8 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ book: str
   const result = getChapter(bookSlug, parseInt(chIdx));
   if (!result) return {};
   return {
-    title: `${result.chapter.title} · 《${result.book.title}》· 紫微斗数古籍`,
-    description: result.chapter.subtitle || `《${result.book.title}》${result.chapter.title}原文`,
+    title: `${chapterTitleLabel(result.chapter.title, false)} · «${bookTitleLabel(result.book.title, false)}» · cổ tịch Tử Vi`,
+    description: (result.chapter.subtitle ? chapterSubtitleLabel(result.chapter.subtitle) : '') || `«${bookTitleLabel(result.book.title, false)}» ${chapterTitleLabel(result.chapter.title, false)} — nguyên văn`,
   };
 }
 
@@ -33,37 +35,37 @@ export default async function ChapterPage({ params }: { params: Promise<{ book: 
 
   return (
     <div style={{ background: 'var(--bg-page)', minHeight: '100vh' }}>
-      <div className="px-6 py-4 flex items-center justify-between"
+      <div className="px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-x-4"
         style={{ borderBottom: '1px solid rgba(184,146,42,0.15)', background: 'var(--bg-page)' }}>
-        <Link href={`/library/${book.slug}`} style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.3em', textDecoration: 'none' }}>
-          ← 《{book.title}》目录
+        <Link href={`/library/${book.slug}`} className="inline-flex items-center min-h-[40px]" style={{ fontSize: '13px', color: 'var(--ac)', letterSpacing: '0.04em', textDecoration: 'none' }}>
+          {UI_T.library.tocOf(bookTitleLabel(book.title, false))}
         </Link>
-        <div style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.15em' }}>
-          {chapter.title}
+        <div className="hidden sm:block" style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.04em' }}>
+          {chapterTitleLabel(chapter.title)}
         </div>
-        <Link href="/library" style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.2em', textDecoration: 'none' }}>
-          古籍库 →
+        <Link href="/library" className="inline-flex items-center min-h-[40px] whitespace-nowrap" style={{ fontSize: '13px', color: 'var(--ac)', letterSpacing: '0.04em', textDecoration: 'none' }}>
+          {UI_T.library.libNav}
         </Link>
       </div>
 
-      <article className="max-w-3xl mx-auto px-6 py-12">
-        {/* 标题 */}
-        <div className="text-center mb-10">
-          <div style={{ fontSize: '11px', color: 'var(--tx-3)', letterSpacing: '0.25em', marginBottom: '8px' }}>
-            《{book.title}》· {book.dynasty}
+      <article className="max-w-3xl mx-auto px-5 sm:px-6 py-8 sm:py-12">
+        {/* Tiêu đề */}
+        <div className="text-center mb-8 sm:mb-10">
+          <div style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.04em', lineHeight: 1.6, marginBottom: '8px' }}>
+            «{bookTitleLabel(book.title)}»· {book.dynasty}
           </div>
-          <h1 style={{ fontSize: 'clamp(24px, 3.5vw, 36px)', fontWeight: 700, color: 'var(--tx-0)', letterSpacing: '0.15em', marginBottom: '8px' }}>
-            {chapter.title}
+          <h1 style={{ fontSize: 'clamp(24px, 5vw, 36px)', fontWeight: 700, color: 'var(--tx-0)', letterSpacing: '0.01em', lineHeight: 1.3, marginBottom: '8px', textWrap: 'balance' }}>
+            {chapterTitleLabel(chapter.title)}
           </h1>
           {chapter.subtitle && (
-            <div style={{ fontSize: '13px', color: 'var(--tx-2)', letterSpacing: '0.1em' }}>
-              {chapter.subtitle}
+            <div style={{ fontSize: '13px', color: 'var(--tx-2)', letterSpacing: '0.03em' }}>
+              {chapterSubtitleLabel(chapter.subtitle)}
             </div>
           )}
         </div>
 
-        {/* 段落 */}
-        <div style={{ background: 'var(--bg-card)', borderRadius: '14px', border: '1px solid rgba(184,146,42,0.2)', padding: '32px 28px' }}>
+        {/* Đoạn văn */}
+        <div className="p-4 sm:p-8" style={{ background: 'var(--bg-card)', borderRadius: '14px', border: '1px solid rgba(184,146,42,0.2)' }}>
           {chapter.paragraphs.map((p, i) => (
             <div
               key={p.id}
@@ -78,19 +80,21 @@ export default async function ChapterPage({ params }: { params: Promise<{ book: 
               <div style={{
                 display: 'flex',
                 alignItems: 'baseline',
-                gap: '12px',
+                gap: '10px',
               }}>
                 <span style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   color: 'var(--ac)',
                   fontWeight: 600,
-                  letterSpacing: '0.1em',
-                  minWidth: '24px',
+                  letterSpacing: '0.03em',
+                  minWidth: '22px',
                 }}>
                   {String(p.idx).padStart(2, '0')}
                 </span>
                 <p style={{
                   flex: 1,
+                  minWidth: 0,
+                  overflowWrap: 'anywhere',
                   fontSize: '16px',
                   color: 'var(--tx-0)',
                   lineHeight: 2,
@@ -103,30 +107,30 @@ export default async function ChapterPage({ params }: { params: Promise<{ book: 
               {p.translation && (
                 <div style={{
                   marginTop: '8px',
-                  marginLeft: '36px',
+                  marginLeft: 'clamp(0px, 8vw - 22px, 36px)',
                   padding: '8px 12px',
                   background: 'rgba(184,146,42,0.05)',
                   borderRadius: '6px',
-                  fontSize: '13px',
+                  fontSize: '14px',
                   color: 'var(--tx-2)',
                   lineHeight: 1.8,
                 }}>
-                  <span style={{ fontSize: '12px', color: 'var(--ac)', marginRight: '6px' }}>白话</span>
+                  <span style={{ fontSize: '12px', color: 'var(--ac)', marginRight: '6px' }}>{UI_T.library.baihua}</span>
                   {p.translation}
                 </div>
               )}
               {p.niNote && (
                 <div style={{
                   marginTop: '8px',
-                  marginLeft: '36px',
+                  marginLeft: 'clamp(0px, 8vw - 22px, 36px)',
                   padding: '8px 12px',
                   background: 'rgba(196,90,45,0.05)',
                   borderRadius: '6px',
-                  fontSize: '13px',
+                  fontSize: '14px',
                   color: 'var(--tx-2)',
                   lineHeight: 1.8,
                 }}>
-                  <span style={{ fontSize: '12px', color: 'var(--ji)', marginRight: '6px' }}>倪师注</span>
+                  <span style={{ fontSize: '12px', color: 'var(--ji)', marginRight: '6px' }}>{UI_T.library.niNote}</span>
                   {p.niNote}
                 </div>
               )}
@@ -134,8 +138,8 @@ export default async function ChapterPage({ params }: { params: Promise<{ book: 
           ))}
         </div>
 
-        {/* 章节导航 */}
-        <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+        {/* Điều hướng chương */}
+        <div className="flex flex-col sm:flex-row sm:justify-between" style={{ marginTop: '24px', gap: '12px' }}>
           {prevIdx >= 0 ? (
             <Link
               href={`/library/${book.slug}/${prevIdx}`}
@@ -149,8 +153,8 @@ export default async function ChapterPage({ params }: { params: Promise<{ book: 
                 color: 'var(--tx-0)',
               }}
             >
-              <div style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.2em', marginBottom: '2px' }}>← 上一章</div>
-              <div style={{ fontSize: '13px', fontWeight: 500 }}>{book.chapters[prevIdx].title}</div>
+              <div style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.04em', marginBottom: '2px' }}>{UI_T.library.prev}</div>
+              <div style={{ fontSize: '14px', lineHeight: 1.5, fontWeight: 500 }}>{chapterTitleLabel(book.chapters[prevIdx].title)}</div>
             </Link>
           ) : <div style={{ flex: 1 }} />}
           {nextIdx < book.chapters.length ? (
@@ -167,8 +171,8 @@ export default async function ChapterPage({ params }: { params: Promise<{ book: 
                 textAlign: 'right',
               }}
             >
-              <div style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.2em', marginBottom: '2px' }}>下一章 →</div>
-              <div style={{ fontSize: '13px', fontWeight: 500 }}>{book.chapters[nextIdx].title}</div>
+              <div style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.04em', marginBottom: '2px' }}>{UI_T.library.next}</div>
+              <div style={{ fontSize: '14px', lineHeight: 1.5, fontWeight: 500 }}>{chapterTitleLabel(book.chapters[nextIdx].title)}</div>
             </Link>
           ) : <div style={{ flex: 1 }} />}
         </div>

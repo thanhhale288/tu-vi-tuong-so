@@ -1,36 +1,37 @@
 /**
- * 地纪 — 倪海厦地理风水体系数据库
+ * Địa Kỷ — cơ sở dữ liệu hệ thống địa lý Phong thủy của Nghê Hải Hạ
  *
- * 「下知地理」—— 地之纪，是地理志的体系化研究。
- * 倪海厦原计划60岁后著述，利用天文地理知识与医学素养
- * 重新编写各国地理志，研究国家人性、物产与其风水地理的关系。
+ * "Hạ tri địa lý" — Địa Kỷ là sự nghiên cứu có hệ thống về địa lý chí.
+ * Nghê Hải Hạ vốn dự định sau tuổi 60 sẽ viết sách, vận dụng kiến thức thiên văn địa lý
+ * cùng nền tảng y học để biên soạn lại địa lý chí của các nước, nghiên cứu mối quan hệ
+ * giữa tính cách dân tộc, vật sản và Phong thủy địa lý của mỗi quốc gia.
  *
- * 倪师于2012年辞世，地纪未能完成，为「倪师未竟之业」。
- * 现有内容来自天纪课程中的堪舆学部分以及后人整理的遗稿。
+ * Nghê sư qua đời năm 2012, Địa Kỷ chưa kịp hoàn thành, trở thành "sự nghiệp dang dở của Nghê sư".
+ * Nội dung hiện có đến từ phần Kham dư học trong khóa Thiên Kỷ cùng di cảo do hậu học chỉnh lý.
  */
 
 import type { NiModule } from './types';
 
-// ─── 地纪模块 ────────────────────────────────────────────
+// ─── Các mô-đun Địa Kỷ ────────────────────────────────────────────
 export const DIJI_MODULES: NiModule[] = [
   {
     id: 'dj-guojiadili',
     category: 'diji',
-    name: '国家地理志',
+    name: 'Địa lý chí các nước',
     nameEn: 'National Geography',
-    subtitle: '倪师未竟之业 · 遗稿研读',
-    description: '倪师计划以风水地理知识解读各国地理环境对国民性格、物产资源、国运兴衰的影响。这是倪师未能完成的宏愿。',
+    subtitle: 'Sự nghiệp dang dở của Nghê sư · Nghiên cứu di cảo',
+    description: 'Nghê sư dự định dùng kiến thức Phong thủy địa lý để giải mã ảnh hưởng của môi trường địa lý mỗi nước đối với tính cách dân tộc, tài nguyên vật sản và vận hưng suy của quốc gia. Đây là tâm nguyện lớn Nghê sư chưa kịp hoàn thành.',
     details: [
-      '地纪是倪海厦三大著作体系中最后计划完成的部分，原定60岁后开始著述。',
-      '核心设想是用风水地理知识重新编写各国地理志，将传统堪舆学应用于宏观国家层面。',
-      '研究方向包括：国家的地理位置、山川河流对国民性格的塑造，物产资源与风水格局的关系，历史兴衰与地理变迁的关联。',
-      '倪师于2012年辞世，地纪仅留下初步构想和天纪课程中堪舆学的理论基础。这些宝贵的思想火花值得后辈整理和传承。',
+      'Địa Kỷ là phần được dự định hoàn thành sau cùng trong ba bộ trước tác của Nghê Hải Hạ, vốn định bắt đầu viết sau tuổi 60.',
+      'Ý tưởng cốt lõi là dùng kiến thức Phong thủy địa lý để biên soạn lại địa lý chí các nước, đưa Kham dư học truyền thống áp dụng ở tầm vĩ mô cấp quốc gia.',
+      'Hướng nghiên cứu gồm: vị trí địa lý của quốc gia, ảnh hưởng của núi sông đối với việc hình thành tính cách dân tộc, mối quan hệ giữa vật sản tài nguyên với cách cục Phong thủy, và sự liên hệ giữa thịnh suy lịch sử với biến thiên địa lý.',
+      'Nghê sư qua đời năm 2012, Địa Kỷ chỉ để lại ý tưởng ban đầu và nền tảng lý luận Kham dư học trong khóa Thiên Kỷ. Những tia sáng tư tưởng quý giá này đáng để hậu bối chỉnh lý và truyền thừa.',
     ],
     references: [
-      '倪海厦《天纪》堪舆学部分',
-      '倪海厦讲课中的地理志构想',
+      'Nghê Hải Hạ, "Thiên Kỷ" — phần Kham dư học',
+      'Ý tưởng về địa lý chí trong các buổi giảng của Nghê Hải Hạ',
     ],
-    keywords: ['地纪', '国家地理', '风水', '地理志', '国运', '物产', '人性', '堪舆'],
+    keywords: ['Địa Kỷ', 'Địa lý quốc gia', 'Phong thủy', 'Địa lý chí', 'Quốc vận', 'Vật sản', 'Tính cách dân tộc', 'Kham dư'],
     icon: '⊞',
     status: 'preview',
     order: 1,
@@ -38,28 +39,28 @@ export const DIJI_MODULES: NiModule[] = [
     chapters: [
       {
         id: 'dj-dl-01',
-        title: '地纪构想',
-        subtitle: '倪师的宏愿与蓝图',
-        description: '倪师对地纪的整体构想——用风水地理知识解读国家命运。',
+        title: 'Ý tưởng Địa Kỷ',
+        subtitle: 'Tâm nguyện và bản vẽ của Nghê sư',
+        description: 'Ý tưởng tổng thể của Nghê sư về Địa Kỷ — dùng kiến thức Phong thủy địa lý để giải mã vận mệnh quốc gia.',
         keyPoints: [
-          '计划60岁后著述（倪师生于1954年）',
-          '融合天文地理知识与医学素养',
-          '重新编写各国地理志',
-          '研究人性、物产与风水地理的关系',
+          'Dự định viết sau tuổi 60 (Nghê sư sinh năm 1954)',
+          'Kết hợp kiến thức thiên văn địa lý với nền tảng y học',
+          'Biên soạn lại địa lý chí các nước',
+          'Nghiên cứu mối quan hệ giữa tính cách dân tộc, vật sản và Phong thủy địa lý',
         ],
-        quotes: ['我想在六十岁以后，利用我的天文地理知识与医学素养来重新写过地理志'],
+        quotes: ['Tôi muốn sau tuổi sáu mươi, vận dụng kiến thức thiên văn địa lý và nền tảng y học của mình để viết lại địa lý chí'],
         order: 1,
       },
       {
         id: 'dj-dl-02',
-        title: '地理与人性',
-        subtitle: '一方水土养一方人',
-        description: '不同地理环境如何塑造不同的民族性格和文化特征。',
+        title: 'Địa lý và tính cách dân tộc',
+        subtitle: 'Một phương thủy thổ nuôi một phương người',
+        description: 'Môi trường địa lý khác nhau đã định hình tính cách dân tộc và đặc trưng văn hóa khác nhau như thế nào.',
         keyPoints: [
-          '山地民族与平原民族的性格差异',
-          '水系分布对农业文明的影响',
-          '气候带与人的体质、性格的关系',
-          '风水好的地方必有贤人出',
+          'Khác biệt tính cách giữa dân tộc miền núi và dân tộc đồng bằng',
+          'Ảnh hưởng của hệ thống sông ngòi đối với nền văn minh nông nghiệp',
+          'Mối quan hệ giữa đới khí hậu với thể chất và tính cách con người',
+          'Nơi phong thủy tốt ắt có người hiền tài xuất hiện',
         ],
         order: 2,
       },
@@ -68,22 +69,22 @@ export const DIJI_MODULES: NiModule[] = [
   {
     id: 'dj-kanyu-theory',
     category: 'diji',
-    name: '堪舆理论基础',
+    name: 'Cơ sở lý luận Kham dư',
     nameEn: 'Feng Shui Theory',
-    subtitle: '天纪堪舆学 · 理论整理',
-    description: '整理自天纪课程中的堪舆学理论部分，作为地纪的理论基础。包括峦头学、理气学、阳宅学等核心理论。',
+    subtitle: 'Kham dư học trong Thiên Kỷ · Chỉnh lý lý luận',
+    description: 'Chỉnh lý từ phần lý luận Kham dư học trong khóa Thiên Kỷ, làm nền tảng lý luận cho Địa Kỷ. Gồm các lý luận cốt lõi như Loan đầu học, Lý khí học, Dương trạch học.',
     details: [
-      '虽然地纪未能独立成书，但天纪课程中已包含丰富的堪舆学理论内容。',
-      '这些理论是地纪的基础框架，涵盖了从微观（住宅）到宏观（城市、国家）的风水分析方法。',
-      '倪师采用九星派（杨救贫流派），注重峦头与理气并重。',
-      '这部分内容可以看作是地纪的「理论预科」，为后续的国家地理志研究提供方法论。',
+      'Dù Địa Kỷ chưa thành sách độc lập, khóa Thiên Kỷ đã chứa nội dung lý luận Kham dư học rất phong phú.',
+      'Những lý luận này là khung nền của Địa Kỷ, bao quát phương pháp phân tích Phong thủy từ vi mô (nhà ở) đến vĩ mô (thành phố, quốc gia).',
+      'Nghê sư theo Cửu Tinh phái (dòng Dương Cứu Bần), coi trọng cả Loan đầu lẫn Lý khí.',
+      'Phần nội dung này có thể xem là "dự bị lý luận" của Địa Kỷ, cung cấp phương pháp luận cho việc nghiên cứu địa lý chí các nước về sau.',
     ],
-    school: '九星派（杨救贫流派）',
+    school: 'Cửu Tinh phái (dòng Dương Cứu Bần)',
     references: [
-      '倪海厦《天纪·地脉道》',
-      '杨救贫风水典籍',
+      'Nghê Hải Hạ, "Thiên Kỷ · Địa Mạch Đạo"',
+      'Điển tịch Phong thủy của Dương Cứu Bần',
     ],
-    keywords: ['堪舆', '风水理论', '峦头', '理气', '九星派', '杨救贫', '阳宅', '阴宅'],
+    keywords: ['Kham dư', 'Lý luận Phong thủy', 'Loan đầu', 'Lý khí', 'Cửu Tinh phái', 'Dương Cứu Bần', 'Dương trạch', 'Âm trạch'],
     icon: '◫',
     status: 'active',
     order: 2,
@@ -91,40 +92,40 @@ export const DIJI_MODULES: NiModule[] = [
     chapters: [
       {
         id: 'dj-kt-01',
-        title: '峦头学',
-        subtitle: '山形水势的判断',
-        description: '通过观察山的形状、走向、水的流向等自然地貌来判断风水吉凶。',
+        title: 'Loan đầu học',
+        subtitle: 'Xét đoán hình núi thế nước',
+        description: 'Quan sát địa mạo tự nhiên như hình dáng, hướng chạy của núi và dòng chảy của nước để xét đoán cát hung Phong thủy.',
         keyPoints: [
-          '龙脉：山脉的走势与气脉',
-          '穴位：藏风聚气的最佳位置',
-          '砂手：穴位左右的山势环抱',
-          '水口：水流的进出方位',
+          'Long mạch: thế đi của mạch núi và khí mạch',
+          'Huyệt vị: vị trí tốt nhất để tàng phong tụ khí',
+          'Sa thủ: thế núi ôm bọc hai bên huyệt',
+          'Thủy khẩu: phương vị nước vào và nước ra',
         ],
         order: 1,
       },
       {
         id: 'dj-kt-02',
-        title: '理气学',
-        subtitle: '方位吉凶的推算',
-        description: '通过罗盘测量方位，结合九星飞布、八煞黄泉等理论推算吉凶。',
+        title: 'Lý khí học',
+        subtitle: 'Suy tính cát hung theo phương vị',
+        description: 'Dùng la bàn đo phương vị, kết hợp các lý luận như Cửu tinh phi bố, Bát sát Hoàng tuyền để suy tính cát hung.',
         keyPoints: [
-          '罗盘的使用方法',
-          '九星飞布的原理',
-          '八煞黄泉的禁忌方位',
-          '三吉六秀的吉利方位',
+          'Cách sử dụng la bàn',
+          'Nguyên lý Cửu tinh phi bố',
+          'Các phương vị kiêng kỵ của Bát sát Hoàng tuyền',
+          'Các phương vị tốt lành của Tam cát lục tú',
         ],
         order: 2,
       },
       {
         id: 'dj-kt-03',
-        title: '阳宅应用',
-        subtitle: '居住环境的风水实践',
-        description: '将堪舆理论应用于住宅选择和布局的实际操作方法。',
+        title: 'Ứng dụng Dương trạch',
+        subtitle: 'Thực hành Phong thủy cho môi trường cư trú',
+        description: 'Phương pháp thực tế đưa lý luận Kham dư vào việc chọn và bố trí nhà ở.',
         keyPoints: [
-          '房屋坐向的选择原则',
-          '室内功能区的方位安排',
-          '周围环境的吉凶判断',
-          '化解不良风水的方法',
+          'Nguyên tắc chọn tọa hướng nhà',
+          'Bố trí phương vị các khu chức năng trong nhà',
+          'Xét đoán cát hung của môi trường xung quanh',
+          'Phương pháp hóa giải phong thủy xấu',
         ],
         order: 3,
       },
@@ -133,21 +134,21 @@ export const DIJI_MODULES: NiModule[] = [
   {
     id: 'dj-yigao',
     category: 'diji',
-    name: '遗稿与后学',
+    name: 'Di cảo và hậu học',
     nameEn: 'Legacy & Continuation',
-    subtitle: '后辈补注 · 薪火相传',
-    description: '整理倪师关于地纪的零散讲述、后辈学生的研究补注，以及地纪思想的现代延伸。',
+    subtitle: 'Hậu bối bổ chú · Lửa truyền đời đời',
+    description: 'Chỉnh lý những lời giảng rải rác của Nghê sư về Địa Kỷ, phần nghiên cứu bổ chú của học trò hậu bối, cùng sự mở rộng hiện đại của tư tưởng Địa Kỷ.',
     details: [
-      '倪师虽未完成地纪专著，但在天纪课程和其他场合多次提及地纪的构想和要点。',
-      '后辈学生和研究者根据倪师的讲述和遗稿，进行了一定程度的整理和补注。',
-      '地纪的思想在现代风水研究、城市规划、环境科学等领域有着重要的参考价值。',
-      '本模块旨在收集、整理与地纪相关的所有散见材料，为后续研究提供基础。',
+      'Tuy Nghê sư chưa hoàn thành chuyên khảo về Địa Kỷ, nhưng trong khóa Thiên Kỷ và nhiều dịp khác, Nghê sư đã nhiều lần nhắc đến ý tưởng và các điểm chính của Địa Kỷ.',
+      'Học trò hậu bối và các nhà nghiên cứu đã căn cứ vào lời giảng và di cảo của Nghê sư để chỉnh lý và bổ chú ở một mức độ nhất định.',
+      'Tư tưởng Địa Kỷ có giá trị tham khảo quan trọng trong nghiên cứu Phong thủy hiện đại, quy hoạch đô thị, khoa học môi trường và các lĩnh vực khác.',
+      'Mô-đun này nhằm thu thập, chỉnh lý toàn bộ tư liệu rải rác liên quan đến Địa Kỷ, làm nền tảng cho nghiên cứu về sau.',
     ],
     references: [
-      '倪海厦讲课实录',
-      '后辈学生笔记与研究',
+      'Ghi chép các buổi giảng của Nghê Hải Hạ',
+      'Ghi chép và nghiên cứu của học trò hậu bối',
     ],
-    keywords: ['遗稿', '后学', '补注', '传承', '现代应用'],
+    keywords: ['Di cảo', 'Hậu học', 'Bổ chú', 'Truyền thừa', 'Ứng dụng hiện đại'],
     icon: '⊟',
     status: 'coming',
     order: 3,
@@ -155,18 +156,18 @@ export const DIJI_MODULES: NiModule[] = [
     chapters: [
       {
         id: 'dj-yg-01',
-        title: '倪师地纪语录',
-        subtitle: '散见于各课程的地纪思想',
-        description: '从天纪、人纪等课程中摘录倪师关于地纪的重要论述。',
+        title: 'Ngữ lục Địa Kỷ của Nghê sư',
+        subtitle: 'Tư tưởng Địa Kỷ rải rác trong các khóa giảng',
+        description: 'Trích lục những luận thuật quan trọng của Nghê sư về Địa Kỷ từ các khóa Thiên Kỷ, Nhân Kỷ.',
         keyPoints: [
-          '地纪的创作动机与规划',
-          '对各国地理环境的观察',
-          '风水与国运的关系论述',
-          '地纪与天纪、人纪的关联',
+          'Động cơ sáng tác và kế hoạch của Địa Kỷ',
+          'Quan sát về môi trường địa lý các nước',
+          'Luận thuật về mối quan hệ giữa Phong thủy và quốc vận',
+          'Mối liên hệ giữa Địa Kỷ với Thiên Kỷ và Nhân Kỷ',
         ],
         quotes: [
-          '人事的努力加上地理上的调整，一定能大于先天的命运',
-          '2/3大于1/3——人事+地理=2/3，先天命运=1/3',
+          'Nỗ lực của con người cộng với điều chỉnh về địa lý, nhất định lớn hơn vận mệnh tiên thiên',
+          '2/3 lớn hơn 1/3 — nhân sự + địa lý = 2/3, vận mệnh tiên thiên = 1/3',
         ],
         order: 1,
       },
@@ -174,10 +175,10 @@ export const DIJI_MODULES: NiModule[] = [
   },
 ];
 
-// ─── 统计 ────────────────────────────────────────────────
+// ─── Thống kê ────────────────────────────────────────────────
 export const DIJI_STATS = {
   totalModules: DIJI_MODULES.length,
   totalChapters: DIJI_MODULES.reduce((sum, m) => sum + m.chapters.length, 0),
-  status: '倪师未竟之业 · 后辈持续整理中',
-  note: '倪海厦原计划60岁后著述地纪，2012年辞世，地纪仅留下构想和理论基础',
+  status: 'Sự nghiệp dang dở của Nghê sư · Hậu bối tiếp tục chỉnh lý',
+  note: 'Nghê Hải Hạ vốn dự định sau tuổi 60 sẽ viết Địa Kỷ, nhưng qua đời năm 2012; Địa Kỷ chỉ còn lại ý tưởng và nền tảng lý luận',
 };
